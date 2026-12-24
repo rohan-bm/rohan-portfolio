@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tendon-Driven Robotic Hand — Pro 3D Simulator</title>
+  <style>
+    :root {
+      --bg: #070a10;
+      --panel: rgba(13, 18, 28, 0.90);
+      --card: rgba(20, 27, 40, 0.92);
+      --border: rgba(255, 255, 255, 0.12);
+      --accent: #f59e0b;
+      --cyan: #38bdf8;
+      --emerald: #22c55e;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      background: radial-gradient(circle at 46% 35%, #131c2e 0%, #070a10 75%);
+      color: var(--text); font-family: var(--font);
+    }
+
+    canvas#glCanvas { display: block; width: 100vw; height: 100vh; cursor: grab; }
+    canvas#glCanvas.dragging-finger { cursor: ns-resize; }
+    canvas#glCanvas.orbiting { cursor: grabbing; }
+
+    /* Top Header */
+    .top-bar {
+      position: fixed; top: 14px; left: 14px; right: 344px;
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+      pointer-events: none; z-index: 20; flex-wrap: wrap;
+    }
+    @media (max-width: 920px) { .top-bar { right: 14px; } }
+
+    .title-chip {
+      background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(12px);
+      border-radius: 12px; padding: 10px 14px; pointer-events: auto;
+    }
+    .title-chip h1 { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
+    .title-chip p { margin: 2px 0 0; font-size: 11px; color: var(--muted); }
+
+    .top-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; pointer-events: auto; }
+    .cam-pills { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
+    .pill-btn, .nav-link {
+      background: var(--panel); border: 1px solid var(--border); color: var(--text);
+      padding: 7px 10px; border-radius: 8px; font-size: 11px; font-weight: 700;
+      cursor: pointer; backdrop-filter: blur(10px); text-decoration: none;
+      display: inline-flex; align-items: center; gap: 5px; transition: all 0.12s ease;
+    }
+    .pill-btn:hover, .nav-link:hover { border-color: var(--cyan); color: var(--cyan); }
+    .pill-btn.amber { border-color: rgba(245, 158, 11, 0.45); color: #fde68a; }
+    .pill-btn.amber:hover { border-color: var(--accent); background: rgba(245, 158, 11, 0.14); }
+
+    /* Right Control Sidebar */
+    .sidebar {
+      position: fixed; top: 14px; right: 14px; bottom: 14px; width: 320px;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+      backdrop-filter: blur(14px); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+      display: flex; flex-direction: column; overflow: hidden; z-index: 25;
+    }
+    @media (max-width: 920px) {
+      .sidebar { top: auto; left: 14px; right: 14px; bottom: 14px; width: auto; height: 42vh; }
+    }
+
+    .sb-section { padding: 11px 14px; border-bottom: 1px solid var(--border); }
+    .sb-scroll { flex: 1; overflow-y: auto; padding: 11px 14px; display: flex; flex-direction: column; gap: 13px; }
+    .sb-title {
+      font-size: 10.5px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--muted); margin: 0 0 8px; display: flex; justify-content: space-between; align-items: center;
+    }
+
+    .preset-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
+    .preset-btn {
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.09);
+      color: var(--text); padding: 6px 8px; border-radius: 7px; font-size: 11px; font-weight: 700;
+      cursor: pointer; transition: all 0.12s ease; text-align: center;
+    }
+    .preset-btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(245, 158, 11, 0.1); }
+    .preset-btn.active { border-color: var(--accent); background: rgba(245, 158, 11, 0.18); color: var(--accent); }
+
+    .slider-row { display: flex; flex-direction: column; gap: 3px; margin-bottom: 7px; }
+    .slider-row:last-child { margin-bottom: 0; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 600; }
+    .slider-val { font-family: var(--mono); font-size: 11px; color: var(--accent); font-weight: 700; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; height: 5px; }
+
+    .toggle-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+    .toggle-btn {
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+      color: var(--muted); padding: 6px 7px; border-radius: 7px; font-size: 10.5px; font-weight: 700; cursor: pointer;
+    }
+    .toggle-btn.on { background: rgba(34, 197, 94, 0.16); border-color: var(--emerald); color: #86efac; }
+
+    .obj-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 6px; }
+    .obj-btn {
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+      color: var(--muted); padding: 5px 4px; border-radius: 6px; font-size: 10px; font-weight: 700; cursor: pointer;
+    }
+    .obj-btn.active { background: rgba(56, 189, 248, 0.18); border-color: var(--cyan); color: var(--cyan); }
+
+    .telemetry-card {
+      background: rgba(0, 0, 0, 0.30); border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px; padding: 9px 11px; font-family: var(--mono); font-size: 10.5px;
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .tel-row { display: flex; justify-content: space-between; }
+    .tel-k { color: var(--muted); }
+    .tel-v { color: var(--cyan); font-weight: 700; }
+    .tel-v.warn { color: var(--accent); }
+
+    canvas#telemetryChart {
+      width: 100%; height: 64px; display: block; margin-top: 5px;
+      background: rgba(5, 10, 18, 0.7); border: 1px solid rgba(255,255,255,0.08); border-radius: 6px;
+    }
+
+    .bottom-hud {
+      position: fixed; bottom: 14px; left: 14px; display: flex; flex-direction: column; gap: 6px;
+      z-index: 20; pointer-events: none;
+    }
+    .legend-card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px 12px; font-size: 11px; color: var(--muted); backdrop-filter: blur(10px);
+      display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+    }
+    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+
+    #hoverTooltip {
+      position: fixed; z-index: 30; pointer-events: none;
+      background: rgba(10, 14, 22, 0.94); border: 1px solid var(--accent);
+      border-radius: 8px; padding: 6px 10px; font-size: 11px; font-family: var(--mono);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <canvas id="glCanvas"></canvas>
+
+  <div class="top-bar">
+    <div class="title-chip">
+      <h1>Tendon-Driven Robotic Hand 3D</h1>
+      <p>Drag fingers in 3D • Drag bg to Orbit • Right-drag Pan • Scroll Zoom • Keys [1-8] Presets, [X] X-Ray, [R] Reset</p>
+    </div>
+    <div class="top-actions">
+      <div class="cam-pills">
+        <button class="pill-btn" data-cam="palm">Palm</button>
+        <button class="pill-btn" data-cam="side">Side</button>
+        <button class="pill-btn" data-cam="servos">Servo Bay</button>
+        <button class="pill-btn" data-cam="dorsal">Dorsal</button>
+        <button class="pill-btn amber" id="btnExportStl">Export .STL</button>
+      </div>
+      <div class="cam-pills">
+        <a class="nav-link" href="tendon-robotic-hand-blueprint.html">📐 CAD Blueprint (TRH-3D-001)</a>
+        <a class="nav-link" href="tendon-hand-joints-dof-blueprint.html">🦴 Joints &amp; DOF (TRH-3D-002)</a>
+      </div>
+    </div>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sb-section">
+      <div class="sb-title"><span>Grasp &amp; Gesture Presets [1–8]</span><span id="activePresetLabel" style="color:var(--accent)">OPEN</span></div>
+      <div class="preset-grid">
+        <button class="preset-btn active" data-preset="open">1. Open Hand</button>
+        <button class="preset-btn" data-preset="fist">2. Power Fist</button>
+        <button class="preset-btn" data-preset="pinch">3. Pinch</button>
+        <button class="preset-btn" data-preset="tripod">4. Tripod</button>
+        <button class="preset-btn" data-preset="peace">5. Peace</button>
+        <button class="preset-btn" data-preset="point">6. Point</button>
+        <button class="preset-btn" data-preset="ok">7. OK Sign</button>
+        <button class="preset-btn" data-preset="wave">8. Auto Wave</button>
+      </div>
+    </div>
+
+    <div class="sb-scroll">
+      <div>
+        <div class="sb-title"><span>Tendon Actuators (Flexion)</span><span style="color:var(--muted)">0–100%</span></div>
+        <div id="fingerSliders"></div>
+        <div class="slider-row">
+          <div class="slider-head"><span>Thumb Opposition (CMC)</span><span class="slider-val" id="valOpp">45%</span></div>
+          <input type="range" id="sliderOpp" min="0" max="100" value="45" />
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><span>Wrist Pitch (Flex/Ext)</span><span class="slider-val" id="valWristP">0°</span></div>
+          <input type="range" id="sliderWristP" min="-45" max="45" value="0" />
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><span>Wrist Roll / Deviation</span><span class="slider-val" id="valWristR">0°</span></div>
+          <input type="range" id="sliderWristR" min="-35" max="35" value="0" />
+        </div>
+      </div>
+
+      <div>
+        <div class="sb-title"><span>Inspection &amp; Physics Test</span></div>
+        <div class="toggle-grid">
+          <button class="toggle-btn" id="btnXray">X-Ray Shell [X]</button>
+          <button class="toggle-btn on" id="btnTendons">Tendons: ON</button>
+          <button class="toggle-btn on" id="btnVectors">Force Arrows: ON</button>
+          <button class="toggle-btn" id="btnSfx">Servo SFX: OFF</button>
+          <button class="toggle-btn" id="btnSpin">Turntable: OFF</button>
+          <button class="toggle-btn" id="btnReset">Reset View [R]</button>
+        </div>
+        <div class="obj-row">
+          <button class="obj-btn active" data-obj="none">No Obj</button>
+          <button class="obj-btn" data-obj="sphere">Sphere</button>
+          <button class="obj-btn" data-obj="cylinder">Cylinder</button>
+          <button class="obj-btn" data-obj="cube">Cube</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="sb-title"><span>Live Telemetry &amp; Tension Plot</span></div>
+        <div class="telemetry-card">
+          <div class="tel-row"><span class="tel-k">Selected</span><span class="tel-v" id="telFinger">Index Finger</span></div>
+          <div class="tel-row"><span class="tel-k">Flexor Tension</span><span class="tel-v warn" id="telTension">2.0 N</span></div>
+          <div class="tel-row"><span class="tel-k">Torque / Travel</span><span class="tel-v" id="telTravel">0.0 N·cm / 0.0 mm</span></div>
+          <div class="tel-row"><span class="tel-k">Joints (MCP/PIP/DIP)</span><span class="tel-v" id="telAngles">0° / 0° / 0°</span></div>
+          <div class="tel-row"><span class="tel-k">Object Grasp</span><span class="tel-v" id="telGrasp">No Object</span></div>
+          <canvas id="telemetryChart" width="276" height="64"></canvas>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="bottom-hud">
+    <div class="legend-card">
+      <span><span class="dot" style="background:#f59e0b"></span>Flexor Tendons</span>
+      <span><span class="dot" style="background:#38bdf8"></span>Extensor Cables</span>
+      <span><span class="dot" style="background:#22c55e"></span>Servo Spools / Contact Force</span>
+    </div>
+  </div>
+
+  <div id="hoverTooltip" class="hidden"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <script>
+  (() => {
+    "use strict";
+
+    // =========================================================================
+    // 1. CONFIGURATION, PRESETS & SERVO AUDIO SYNTHESIS
+    // =========================================================================
+    const FINGERS = [
+      { id: "thumb",  name: "Thumb",  x: -3.45, y: 2.35, z: 0.95, len: [2.4, 2.0, 1.55], rad: 0.62, maxFlex: [0.95, 1.15, 1.05], spoolX: -2.0, spoolZ: 1.0 },
+      { id: "index",  name: "Index",  x: -2.65, y: 8.35, z: 0.0,  len: [3.1, 2.15, 1.55], rad: 0.54, maxFlex: [1.45, 1.65, 1.25], spoolX: -1.0, spoolZ: 1.1 },
+      { id: "middle", name: "Middle", x: -0.85, y: 8.75, z: 0.0,  len: [3.45, 2.35, 1.65], rad: 0.56, maxFlex: [1.45, 1.65, 1.25], spoolX:  0.0, spoolZ: 1.1 },
+      { id: "ring",   name: "Ring",   x:  1.00, y: 8.40, z: 0.0,  len: [3.2, 2.2, 1.58],  rad: 0.53, maxFlex: [1.45, 1.65, 1.25], spoolX:  1.0, spoolZ: 1.1 },
+      { id: "pinky",  name: "Pinky",  x:  2.75, y: 7.70, z: 0.0,  len: [2.55, 1.75, 1.35], rad: 0.46, maxFlex: [1.45, 1.65, 1.25], spoolX:  2.0, spoolZ: 1.1 }
+    ];
+
+    const PRESETS = {
+      open:   { label: "OPEN",   thumb: 0.05, index: 0.04, middle: 0.04, ring: 0.04, pinky: 0.04, opp: 0.35, wp: 0, wr: 0 },
+      fist:   { label: "FIST",   thumb: 0.88, index: 0.96, middle: 0.96, ring: 0.96, pinky: 0.96, opp: 0.88, wp: 8, wr: 0 },
+      pinch:  { label: "PINCH",  thumb: 0.62, index: 0.66, middle: 0.12, ring: 0.10, pinky: 0.10, opp: 0.86, wp: -5, wr: 0 },
+      tripod: { label: "TRIPOD", thumb: 0.66, index: 0.64, middle: 0.66, ring: 0.88, pinky: 0.90, opp: 0.82, wp: 0, wr: 0 },
+      peace:  { label: "PEACE",  thumb: 0.82, index: 0.03, middle: 0.03, ring: 0.95, pinky: 0.95, opp: 0.90, wp: 0, wr: 0 },
+      point:  { label: "POINT",  thumb: 0.78, index: 0.02, middle: 0.96, ring: 0.96, pinky: 0.96, opp: 0.85, wp: 0, wr: 0 },
+      ok:     { label: "OK",     thumb: 0.68, index: 0.72, middle: 0.05, ring: 0.05, pinky: 0.05, opp: 0.88, wp: -6, wr: 4 },
+      wave:   { label: "WAVE",   wave: true }
+    };
+    const PRESET_KEYS = Object.keys(PRESETS);
+
+    const state = {
+      target: { thumb: 0.05, index: 0.04, middle: 0.04, ring: 0.04, pinky: 0.04, opp: 0.45, wp: 0, wr: 0 },
+      actual: { thumb: 0.05, index: 0.04, middle: 0.04, ring: 0.04, pinky: 0.04, opp: 0.45, wp: 0, wr: 0 },
+      selectedFinger: "index",
+      waveMode: false,
+      xray: false,
+      showTendons: true,
+      showVectors: true,
+      servoSfx: false,
+      objectType: "none",
+      turntable: false,
+      time: 0,
+      tensionHistory: new Array(90).fill(2.0)
+    };
+
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const lerp = (a, b, t) => a + (b - a) * t;
+
+    class ServoAudio {
+      constructor() { this.ctx = null; this.lastTime = 0; }
+      whirr(velocity) {
+        if (!state.servoSfx || velocity < 0.03) return;
+        const now = performance.now();
+        if (now - this.lastTime < 65) return;
+        this.lastTime = now;
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!this.ctx) this.ctx = new AC();
+        if (this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
+        const t = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator(), g = this.ctx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(160 + Math.min(420, velocity * 320), t);
+        g.gain.setValueAtTime(Math.min(0.035, velocity * 0.03), t);
+        g.gain.exponentialRampToValueAtTime(0.0008, t + 0.065);
+        osc.connect(g); g.connect(this.ctx.destination);
+        osc.start(t); osc.stop(t + 0.07);
+      }
+    }
+    const servoAudio = new ServoAudio();
+
+    // =========================================================================
+    // 2. THREE.JS SCENE & ORBIT CAMERA
+    // =========================================================================
+    const canvas = document.getElementById("glCanvas");
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    if (THREE.ACESFilmicToneMapping !== undefined) {
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.15;
+    }
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.2, 250);
+
+    const orbit = {
+      yaw: 0.42, pitch: 0.22, dist: 30, target: new THREE.Vector3(0, 4.2, 0.5),
+      goalYaw: 0.42, goalPitch: 0.22, goalDist: 30, goalTarget: new THREE.Vector3(0, 4.2, 0.5)
+    };
+
+    function updateCamera(dt) {
+      orbit.yaw = lerp(orbit.yaw, orbit.goalYaw, 10 * dt);
+      orbit.pitch = lerp(orbit.pitch, orbit.goalPitch, 10 * dt);
+      orbit.dist = lerp(orbit.dist, orbit.goalDist, 10 * dt);
+      orbit.target.lerp(orbit.goalTarget, 10 * dt);
+      const cp = Math.cos(orbit.pitch), sp = Math.sin(orbit.pitch), cy = Math.cos(orbit.yaw), sy = Math.sin(orbit.yaw);
+      camera.position.set(orbit.target.x + orbit.dist * cp * sy, orbit.target.y + orbit.dist * sp, orbit.target.z + orbit.dist * cp * cy);
+      camera.lookAt(orbit.target);
+    }
+
+    scene.add(new THREE.HemisphereLight(0xe2e8f0, 0x1e293b, 0.76));
+    const keyLight = new THREE.DirectionalLight(0xfffbeb, 1.35);
+    keyLight.position.set(16, 26, 20); keyLight.castShadow = true;
+    keyLight.shadow.mapSize.width = 2048; keyLight.shadow.mapSize.height = 2048;
+    keyLight.shadow.camera.near = 2; keyLight.shadow.camera.far = 70;
+    const sb = 18;
+    keyLight.shadow.camera.left = -sb; keyLight.shadow.camera.right = sb; keyLight.shadow.camera.top = sb; keyLight.shadow.camera.bottom = -sb;
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.88);
+    rimLight.position.set(-18, 12, -16);
+    scene.add(rimLight);
+
+    const floorGrid = new THREE.GridHelper(60, 40, 0x334155, 0x1e293b);
+    floorGrid.position.y = -11.6;
+    scene.add(floorGrid);
+
+    const pedestal = new THREE.Mesh(
+      new THREE.CylinderGeometry(5.6, 6.4, 1.2, 32),
+      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.45, metalness: 0.65 })
+    );
+    pedestal.position.y = -11.0; pedestal.receiveShadow = true;
+    scene.add(pedestal);
+
+    // =========================================================================
+    // 3. 3D ROBOTIC HAND WITH CLEVIS HINGES, GIMBAL & FORCE VECTORS
+    // =========================================================================
+    const rootGroup = new THREE.Group();
+    scene.add(rootGroup);
+
+    const titaniumMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.30, metalness: 0.80 });
+    const carbonMat   = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.55, metalness: 0.35 });
+    const shellMat    = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.40, metalness: 0.55, transparent: true, opacity: 1.0 });
+    const padMat      = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.90, metalness: 0.05 });
+    const jointMat    = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.24, metalness: 0.88 });
+    const brassMat    = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.32, metalness: 0.78 });
+    const spoolMat    = new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.40, metalness: 0.50 });
+    const guideMat    = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.30, metalness: 0.80 });
+
+    const forearmGroup = new THREE.Group();
+    rootGroup.add(forearmGroup);
+
+    const forearmShell = new THREE.Mesh(new THREE.CylinderGeometry(3.1, 3.8, 10.2, 22), shellMat);
+    forearmShell.position.y = -5.3; forearmShell.castShadow = true; forearmShell.receiveShadow = true;
+    forearmGroup.add(forearmShell);
+
+    const spine = new THREE.Mesh(new THREE.BoxGeometry(4.8, 9.4, 0.7), titaniumMat);
+    spine.position.set(0, -5.2, -0.3);
+    forearmGroup.add(spine);
+
+    const wristCollar = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.2, 0.9, 24), carbonMat);
+    wristCollar.position.y = -0.35;
+    forearmGroup.add(wristCollar);
+
+    const servos = {};
+    const clickableMeshes = [];
+
+    FINGERS.forEach((f, idx) => {
+      const sy = -3.6 - (idx % 2) * 2.5, sx = f.spoolX, sz = f.spoolZ * 0.85;
+      const motor = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.4, 1.35), carbonMat);
+      motor.position.set(sx, sy, sz - 0.8);
+      forearmGroup.add(motor);
+
+      // Mounting bracket & brass gear horn
+      const bracket = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.22, 0.9), titaniumMat);
+      bracket.position.set(sx, sy - 0.75, sz - 0.6);
+      forearmGroup.add(bracket);
+
+      const spool = new THREE.Group(); spool.position.set(sx, sy, sz);
+      const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.48, 0.44, 16), spoolMat);
+      drum.rotation.z = Math.PI / 2;
+      const horn = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.56, 12), brassMat);
+      horn.rotation.z = Math.PI / 2;
+      const pin = new THREE.Mesh(new THREE.BoxGeometry(0.50, 0.14, 0.84), titaniumMat);
+      spool.add(drum, horn, pin);
+      drum.userData = { fingerId: f.id, isServo: true };
+      clickableMeshes.push(drum);
+      forearmGroup.add(spool);
+
+      const spoolAnchor = new THREE.Object3D(); spoolAnchor.position.set(0, 0.46, 0.1); spool.add(spoolAnchor);
+
+      const wristGuideMesh = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.05, 8, 12), guideMat);
+      wristGuideMesh.rotation.y = Math.PI / 2; wristGuideMesh.position.set(sx * 0.72, -0.2, 1.35);
+      forearmGroup.add(wristGuideMesh);
+
+      const wristAnchor = new THREE.Object3D(); wristAnchor.position.set(sx * 0.72, 0.0, 1.35); forearmGroup.add(wristAnchor);
+      servos[f.id] = { spool, spoolAnchor, wristAnchor, drum };
+    });
+
+    // Wrist 2-DOF Universal Gimbal
+    const wristGroup = new THREE.Group(); wristGroup.position.set(0, 0.3, 0); rootGroup.add(wristGroup);
+    const wristSphere = new THREE.Mesh(new THREE.SphereGeometry(1.40, 16, 14), jointMat);
+    const gimbalCrossX = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 3.6, 10), brassMat);
+    gimbalCrossX.rotation.z = Math.PI / 2;
+    const gimbalCrossZ = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 3.2, 10), brassMat);
+    gimbalCrossZ.rotation.x = Math.PI / 2;
+    wristGroup.add(wristSphere, gimbalCrossX, gimbalCrossZ);
+
+    const palmGroup = new THREE.Group(); palmGroup.position.set(0, 0.4, 0); wristGroup.add(palmGroup);
+
+    const palmSkeleton = new THREE.Mesh(new THREE.BoxGeometry(5.6, 7.6, 0.85), titaniumMat);
+    palmSkeleton.position.set(0, 4.3, -0.15); palmSkeleton.castShadow = true; palmGroup.add(palmSkeleton);
+
+    const palmShell = new THREE.Mesh(new THREE.BoxGeometry(6.35, 8.0, 1.55), shellMat);
+    palmShell.position.set(0, 4.35, 0.0); palmShell.castShadow = true; palmShell.receiveShadow = true; palmGroup.add(palmShell);
+
+    const palmPad = new THREE.Mesh(new THREE.BoxGeometry(5.4, 6.2, 0.25), padMat);
+    palmPad.position.set(0, 4.2, 0.84); palmGroup.add(palmPad);
+
+    const knuckleBar = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.65, 6.2, 12), carbonMat);
+    knuckleBar.rotation.z = Math.PI / 2; knuckleBar.position.set(0.05, 8.2, -0.25); palmGroup.add(knuckleBar);
+
+    const fingerRigs = {};
+    FINGERS.forEach(f => {
+      const baseGroup = new THREE.Group(); baseGroup.position.set(f.x, f.y, f.z); palmGroup.add(baseGroup);
+      const cmcPivot = new THREE.Group();
+      if (f.id === "thumb") {
+        cmcPivot.rotation.z = 0.62; cmcPivot.rotation.y = 0.72;
+        const saddleRing = new THREE.Mesh(new THREE.TorusGeometry(0.72, 0.12, 8, 16), guideMat);
+        cmcPivot.add(saddleRing);
+      }
+      baseGroup.add(cmcPivot);
+
+      const palmGuide = new THREE.Object3D(); palmGuide.position.set(f.x * 0.78, Math.max(1.4, f.y * 0.55), 1.05); palmGroup.add(palmGuide);
+      const palmPulley = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.045, 8, 12), brassMat);
+      palmPulley.rotation.y = Math.PI / 2; palmPulley.position.copy(palmGuide.position); palmGroup.add(palmPulley);
+
+      const makePhalanx = (length, radius, isTip) => {
+        const joint = new THREE.Group();
+        // Mechanical Hinge Pin + Brass Clevis Ears
+        const cyl = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius * 0.9, 1.38, 14), jointMat);
+        cyl.rotation.z = Math.PI / 2; cyl.castShadow = true; joint.add(cyl);
+        const boltL = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.42, radius * 0.42, 1.56, 10), brassMat);
+        boltL.rotation.z = Math.PI / 2; joint.add(boltL);
+
+        const bone = new THREE.Mesh(new THREE.BoxGeometry(radius * 1.65, length * 0.88, radius * 1.45), titaniumMat);
+        bone.position.y = length * 0.5; bone.castShadow = true; bone.receiveShadow = true;
+        bone.userData = { fingerId: f.id }; clickableMeshes.push(bone); joint.add(bone);
+
+        const armor = new THREE.Mesh(new THREE.BoxGeometry(radius * 1.45, length * 0.72, radius * 0.5), carbonMat);
+        armor.position.set(0, length * 0.5, -radius * 0.72); armor.userData = { fingerId: f.id }; clickableMeshes.push(armor); joint.add(armor);
+
+        const pad = new THREE.Mesh(new THREE.BoxGeometry(radius * 1.3, length * 0.68, radius * 0.35), padMat);
+        pad.position.set(0, length * 0.5, radius * 0.72); pad.userData = { fingerId: f.id }; clickableMeshes.push(pad); joint.add(pad);
+
+        if (isTip) {
+          const tipDome = new THREE.Mesh(new THREE.SphereGeometry(radius * 0.88, 12, 10), padMat);
+          tipDome.position.set(0, length * 0.94, 0.08); tipDome.userData = { fingerId: f.id, isTip: true };
+          clickableMeshes.push(tipDome); joint.add(tipDome);
+
+          // Distal Ferrule Pocket Cap on fingertip
+          const ferrule = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.28, 8), brassMat);
+          ferrule.position.set(0, length * 0.68, radius * 0.86);
+          joint.add(ferrule);
+        }
+
+        const pRing = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.04, 8, 10), brassMat);
+        pRing.rotation.y = Math.PI / 2; pRing.position.set(0, length * (isTip ? 0.65 : 0.25), radius * 0.95); joint.add(pRing);
+
+        const flexAnchor = new THREE.Object3D(); flexAnchor.position.set(0, length * (isTip ? 0.68 : 0.25), radius * 0.96); joint.add(flexAnchor);
+        const extAnchor  = new THREE.Object3D(); extAnchor.position.set(0, length * (isTip ? 0.65 : 0.25), -radius * 0.98); joint.add(extAnchor);
+        return { joint, flexAnchor, extAnchor, bone };
+      };
+
+      const mcp = makePhalanx(f.len[0], f.rad, false); cmcPivot.add(mcp.joint);
+      const pip = makePhalanx(f.len[1], f.rad * 0.88, false); pip.joint.position.y = f.len[0]; mcp.joint.add(pip.joint);
+      const dip = makePhalanx(f.len[2], f.rad * 0.78, true); dip.joint.position.y = f.len[1]; pip.joint.add(dip.joint);
+
+      const dorsalPalmGuide = new THREE.Object3D(); dorsalPalmGuide.position.set(f.x * 0.88, f.y - 0.6, -1.05); palmGroup.add(dorsalPalmGuide);
+      const dorsalWristGuide = new THREE.Object3D(); dorsalWristGuide.position.set(f.spoolX * 0.7, -0.3, -1.35); forearmGroup.add(dorsalWristGuide);
+
+      // Force Vector ArrowHelper (Contact / Tension)
+      const forceArrow = new THREE.ArrowHelper(new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 0, 0), 2.0, 0x22c55e, 0.45, 0.28);
+      forceArrow.visible = false;
+      scene.add(forceArrow);
+
+      fingerRigs[f.id] = { def: f, cmcPivot, mcp, pip, dip, palmGuide, dorsalPalmGuide, dorsalWristGuide, contactLimit: 1.0, forceArrow };
+    });
+
+    // =========================================================================
+    // 4. REAL-TIME 3D TENDON CABLES
+    // =========================================================================
+    const tendonGroup = new THREE.Group();
+    scene.add(tendonGroup);
+
+    const tendonVisuals = {};
+    const segGeo = new THREE.CylinderGeometry(0.068, 0.068, 1.0, 8); segGeo.rotateX(Math.PI / 2);
+    const extSegGeo = new THREE.CylinderGeometry(0.048, 0.048, 1.0, 6); extSegGeo.rotateX(Math.PI / 2);
+
+    FINGERS.forEach(f => {
+      const rig = fingerRigs[f.id], srv = servos[f.id];
+      const flexMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0x78350f, emissiveIntensity: 0.4, roughness: 0.25, metalness: 0.7 });
+      const extMat  = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0c4a6e, emissiveIntensity: 0.35, roughness: 0.3, metalness: 0.75 });
+      const flexAnchors = [srv.spoolAnchor, srv.wristAnchor, rig.palmGuide, rig.mcp.flexAnchor, rig.pip.flexAnchor, rig.dip.flexAnchor];
+      const extAnchors  = [rig.dorsalWristGuide, rig.dorsalPalmGuide, rig.mcp.extAnchor, rig.pip.extAnchor, rig.dip.extAnchor];
+      const makeSegs = (count, geo, mat) => { const a = []; for (let i = 0; i < count; i++) { const m = new THREE.Mesh(geo, mat); tendonGroup.add(m); a.push(m); } return a; };
+      tendonVisuals[f.id] = { flexMat, flexAnchors, flexSegs: makeSegs(flexAnchors.length - 1, segGeo, flexMat), extAnchors, extSegs: makeSegs(extAnchors.length - 1, extSegGeo, extMat) };
+    });
+
+    const _vA = new THREE.Vector3(), _vB = new THREE.Vector3(), _vMid = new THREE.Vector3();
+    function updateTendons() {
+      tendonGroup.visible = state.showTendons;
+      if (!state.showTendons) return;
+      rootGroup.updateMatrixWorld(true);
+      FINGERS.forEach(f => {
+        const tv = tendonVisuals[f.id], pull = state.actual[f.id], isSel = state.selectedFinger === f.id;
+        tv.flexMat.emissiveIntensity = 0.25 + pull * 1.15 + (isSel ? 0.4 : 0);
+        tv.flexMat.color.setHex(isSel ? 0xfbbf24 : 0xf59e0b);
+        const placeChain = (anchors, segs) => {
+          for (let i = 0; i < segs.length; i++) {
+            anchors[i].getWorldPosition(_vA); anchors[i + 1].getWorldPosition(_vB);
+            const len = _vA.distanceTo(_vB);
+            _vMid.addVectors(_vA, _vB).multiplyScalar(0.5);
+            segs[i].position.copy(_vMid); segs[i].lookAt(_vB); segs[i].scale.set(1, 1, Math.max(0.01, len));
+          }
+        };
+        placeChain(tv.flexAnchors, tv.flexSegs); placeChain(tv.extAnchors, tv.extSegs);
+      });
+    }
+
+    // =========================================================================
+    // 5. MULTI-SHAPE TARGET OBJECTS (SPHERE / CYLINDER / CUBE) & FORCE ARROWS
+    // =========================================================================
+    const objMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.28, metalness: 0.3, transparent: true, opacity: 0.88 });
+    const targetObjects = {
+      sphere:   new THREE.Mesh(new THREE.SphereGeometry(2.35, 24, 20), objMat),
+      cylinder: new THREE.Mesh(new THREE.CylinderGeometry(2.15, 2.15, 7.6, 24), objMat),
+      cube:     new THREE.Mesh(new THREE.BoxGeometry(4.2, 4.2, 4.2), objMat)
+    };
+    Object.values(targetObjects).forEach(m => {
+      m.position.set(-0.35, 5.4, 3.35);
+      m.castShadow = true; m.receiveShadow = true; m.visible = false;
+      palmGroup.add(m);
+    });
+    targetObjects.cylinder.rotation.z = Math.PI / 2;
+
+    const _objWorld = new THREE.Vector3(), _tipWorld = new THREE.Vector3(), _dirVec = new THREE.Vector3();
+    function checkObjectGrasp() {
+      if (state.objectType === "none") {
+        FINGERS.forEach(f => { fingerRigs[f.id].contactLimit = 1.0; fingerRigs[f.id].forceArrow.visible = false; });
+        return 0;
+      }
+      const activeObj = targetObjects[state.objectType];
+      activeObj.getWorldPosition(_objWorld);
+      const hitRadius = state.objectType === "sphere" ? 2.35 : state.objectType === "cylinder" ? 2.15 : 2.30;
+      let contactCount = 0;
+
+      FINGERS.forEach(f => {
+        const rig = fingerRigs[f.id];
+        let touched = false;
+        rig.dip.joint.children.forEach(c => {
+          if (c.userData && c.userData.isTip) {
+            c.getWorldPosition(_tipWorld);
+            const d = state.objectType === "cylinder"
+              ? Math.hypot(_tipWorld.y - _objWorld.y, _tipWorld.z - _objWorld.z)
+              : _tipWorld.distanceTo(_objWorld);
+            if (d <= hitRadius + f.rad * 0.92 && Math.abs(_tipWorld.x - _objWorld.x) <= 4.2) {
+              touched = true;
+              contactCount++;
+              rig.contactLimit = Math.min(rig.contactLimit, state.actual[f.id]);
+              if (state.showVectors) {
+                _dirVec.subVectors(_objWorld, _tipWorld).normalize();
+                rig.forceArrow.position.copy(_tipWorld);
+                rig.forceArrow.setDirection(_dirVec);
+                const mag = 1.2 + Math.max(0, state.target[f.id] - state.actual[f.id]) * 4.5;
+                rig.forceArrow.setLength(clamp(mag, 1.0, 4.0), 0.45, 0.25);
+                rig.forceArrow.visible = true;
+              } else rig.forceArrow.visible = false;
+            }
+          }
+        });
+        if (!touched) {
+          if (state.target[f.id] < rig.contactLimit) rig.contactLimit = 1.0;
+          rig.forceArrow.visible = false;
+        }
+      });
+      objMat.color.setHex(contactCount >= 2 ? 0x22c55e : 0x38bdf8);
+      return contactCount;
+    }
+
+    // =========================================================================
+    // 6. BINARY .STL EXPORTER DIRECTLY FROM 3D SCENE
+    // =========================================================================
+    function exportSceneSTL() {
+      rootGroup.updateMatrixWorld(true);
+      const tris = [];
+      const vA = new THREE.Vector3(), vB = new THREE.Vector3(), vC = new THREE.Vector3();
+      const cb = new THREE.Vector3(), ab = new THREE.Vector3();
+
+      rootGroup.traverse(obj => {
+        if (!obj.isMesh || !obj.visible || !obj.geometry) return;
+        const geom = obj.geometry;
+        const pos = geom.attributes.position;
+        if (!pos) return;
+        const idx = geom.index;
+        const count = idx ? idx.count : pos.count;
+        for (let i = 0; i < count; i += 3) {
+          const i0 = idx ? idx.getX(i) : i;
+          const i1 = idx ? idx.getX(i + 1) : i + 1;
+          const i2 = idx ? idx.getX(i + 2) : i + 2;
+          vA.fromBufferAttribute(pos, i0).applyMatrix4(obj.matrixWorld);
+          vB.fromBufferAttribute(pos, i1).applyMatrix4(obj.matrixWorld);
+          vC.fromBufferAttribute(pos, i2).applyMatrix4(obj.matrixWorld);
+          cb.subVectors(vC, vB); ab.subVectors(vA, vB); cb.cross(ab).normalize();
+          tris.push([cb.x, cb.y, cb.z, vA.x * 10, vA.y * 10, vA.z * 10, vB.x * 10, vB.y * 10, vB.z * 10, vC.x * 10, vC.y * 10, vC.z * 10]);
+        }
+      });
+
+      const bufLen = 84 + tris.length * 50;
+      const buf = new ArrayBuffer(bufLen);
+      const dv = new DataView(buf);
+      dv.setUint32(80, tris.length, true);
+      let off = 84;
+      for (const t of tris) {
+        for (let k = 0; k < 12; k++) { dv.setFloat32(off, t[k], true); off += 4; }
+        dv.setUint16(off, 0, true); off += 2;
+      }
+      const blob = new Blob([buf], { type: "application/octet-stream" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = "tendon-robotic-hand-assembly.stl";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    // =========================================================================
+    // 7. UI CONTROLS, KEYBOARD SHORTCUTS & LIVE OSCILLOSCOPE PLOT
+    // =========================================================================
+    const slidersContainer = document.getElementById("fingerSliders");
+    const sliderInputs = {}, sliderLabels = {};
+
+    FINGERS.forEach(f => {
+      const row = document.createElement("div"); row.className = "slider-row";
+      row.innerHTML = `<div class="slider-head"><span>${f.name} Tendon</span><span class="slider-val" id="val_${f.id}">5%</span></div><input type="range" id="sl_${f.id}" min="0" max="100" value="5" />`;
+      slidersContainer.appendChild(row);
+      sliderInputs[f.id] = row.querySelector("input");
+      sliderLabels[f.id] = row.querySelector(".slider-val");
+      sliderInputs[f.id].addEventListener("input", (e) => {
+        state.waveMode = false; state.selectedFinger = f.id;
+        state.target[f.id] = Number(e.target.value) / 100;
+        clearActivePreset();
+      });
+    });
+
+    const sliderOpp = document.getElementById("sliderOpp");
+    const sliderWristP = document.getElementById("sliderWristP");
+    const sliderWristR = document.getElementById("sliderWristR");
+    sliderOpp.addEventListener("input", (e) => { state.waveMode = false; state.target.opp = Number(e.target.value) / 100; clearActivePreset(); });
+    sliderWristP.addEventListener("input", (e) => { state.waveMode = false; state.target.wp = Number(e.target.value); clearActivePreset(); });
+    sliderWristR.addEventListener("input", (e) => { state.waveMode = false; state.target.wr = Number(e.target.value); clearActivePreset(); });
+
+    function clearActivePreset() {
+      document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("activePresetLabel").textContent = "MANUAL";
+    }
+
+    function applyPreset(name) {
+      const pr = PRESETS[name]; if (!pr) return;
+      document.querySelectorAll(".preset-btn").forEach(b => b.classList.toggle("active", b.dataset.preset === name));
+      document.getElementById("activePresetLabel").textContent = pr.label;
+      if (pr.wave) { state.waveMode = true; return; }
+      state.waveMode = false;
+      FINGERS.forEach(f => {
+        state.target[f.id] = pr[f.id]; fingerRigs[f.id].contactLimit = 1.0;
+        sliderInputs[f.id].value = Math.round(pr[f.id] * 100);
+      });
+      state.target.opp = pr.opp; sliderOpp.value = Math.round(pr.opp * 100);
+      state.target.wp = pr.wp; sliderWristP.value = pr.wp;
+      state.target.wr = pr.wr; sliderWristR.value = pr.wr;
+    }
+    document.querySelectorAll(".preset-btn").forEach(btn => btn.addEventListener("click", () => applyPreset(btn.dataset.preset)));
+
+    const CAM_VIEWS = {
+      palm:   { yaw: 0.25, pitch: 0.16, dist: 28, tx: 0, ty: 4.5, tz: 0.5 },
+      side:   { yaw: 1.57, pitch: 0.14, dist: 27, tx: 0, ty: 4.0, tz: 0.5 },
+      servos: { yaw: 0.35, pitch: 0.05, dist: 20, tx: 0, ty: -4.2, tz: 0.5 },
+      dorsal: { yaw: 3.14, pitch: 0.22, dist: 28, tx: 0, ty: 4.5, tz: 0.5 }
+    };
+    const setCamView = (k) => {
+      const c = CAM_VIEWS[k]; orbit.goalYaw = c.yaw; orbit.goalPitch = c.pitch; orbit.goalDist = c.dist; orbit.goalTarget.set(c.tx, c.ty, c.tz);
+    };
+    document.querySelectorAll("[data-cam]").forEach(btn => btn.addEventListener("click", () => setCamView(btn.dataset.cam)));
+
+    function toggleXray() {
+      state.xray = !state.xray; shellMat.opacity = state.xray ? 0.22 : 1.0; shellMat.depthWrite = !state.xray;
+      const b = document.getElementById("btnXray"); b.classList.toggle("on", state.xray); b.textContent = state.xray ? "X-Ray: ON [X]" : "X-Ray Shell [X]";
+    }
+    document.getElementById("btnXray").addEventListener("click", toggleXray);
+
+    document.getElementById("btnTendons").addEventListener("click", (e) => {
+      state.showTendons = !state.showTendons; e.target.classList.toggle("on", state.showTendons); e.target.textContent = state.showTendons ? "Tendons: ON" : "Tendons: OFF";
+    });
+    document.getElementById("btnVectors").addEventListener("click", (e) => {
+      state.showVectors = !state.showVectors; e.target.classList.toggle("on", state.showVectors); e.target.textContent = state.showVectors ? "Force Arrows: ON" : "Force Arrows: OFF";
+    });
+    document.getElementById("btnSfx").addEventListener("click", (e) => {
+      state.servoSfx = !state.servoSfx; e.target.classList.toggle("on", state.servoSfx); e.target.textContent = state.servoSfx ? "Servo SFX: ON" : "Servo SFX: OFF";
+    });
+    document.getElementById("btnSpin").addEventListener("click", (e) => {
+      state.turntable = !state.turntable; e.target.classList.toggle("on", state.turntable); e.target.textContent = state.turntable ? "Turntable: ON" : "Turntable: OFF";
+    });
+    document.getElementById("btnReset").addEventListener("click", () => setCamView("palm"));
+    document.getElementById("btnExportStl").addEventListener("click", exportSceneSTL);
+
+    document.querySelectorAll("[data-obj]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.objectType = btn.dataset.obj;
+        document.querySelectorAll("[data-obj]").forEach(b => b.classList.toggle("active", b === btn));
+        Object.entries(targetObjects).forEach(([k, m]) => { m.visible = (k === state.objectType); });
+        FINGERS.forEach(f => { fingerRigs[f.id].contactLimit = 1.0; });
+      });
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.code >= "Digit1" && e.code <= "Digit8") {
+        const idx = Number(e.code.replace("Digit", "")) - 1;
+        if (PRESET_KEYS[idx]) applyPreset(PRESET_KEYS[idx]);
+      } else if (e.code === "KeyX") toggleXray();
+      else if (e.code === "KeyR") setCamView("palm");
+    });
+
+    // =========================================================================
+    // 8. DIRECT 3D MOUSE INTERACTION
+    // =========================================================================
+    const raycaster = new THREE.Raycaster(), pointer = new THREE.Vector2(), hoverTooltip = document.getElementById("hoverTooltip");
+    let dragMode = null, dragFingerId = null, lastMouseX = 0, lastMouseY = 0;
+
+    canvas.addEventListener("contextmenu", e => e.preventDefault());
+    canvas.addEventListener("mousedown", (e) => {
+      lastMouseX = e.clientX; lastMouseY = e.clientY;
+      if (e.button === 2) { dragMode = "pan"; canvas.classList.add("orbiting"); return; }
+      if (e.button === 0) {
+        pointer.x = (e.clientX / window.innerWidth) * 2 - 1; pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+        raycaster.setFromCamera(pointer, camera);
+        const hits = raycaster.intersectObjects(clickableMeshes, false);
+        if (hits.length > 0 && hits[0].object.userData.fingerId) {
+          dragMode = "finger"; dragFingerId = hits[0].object.userData.fingerId; state.selectedFinger = dragFingerId;
+          state.waveMode = false; clearActivePreset(); canvas.classList.add("dragging-finger");
+        } else { dragMode = "orbit"; canvas.classList.add("orbiting"); }
+      }
+    });
+
+    window.addEventListener("mousemove", (e) => {
+      const dx = e.clientX - lastMouseX, dy = e.clientY - lastMouseY; lastMouseX = e.clientX; lastMouseY = e.clientY;
+      if (dragMode === "finger" && dragFingerId) {
+        state.target[dragFingerId] = clamp(state.target[dragFingerId] + (dy + dx * 0.4) * 0.0055, 0, 1);
+        fingerRigs[dragFingerId].contactLimit = 1.0; sliderInputs[dragFingerId].value = Math.round(state.target[dragFingerId] * 100);
+        hoverTooltip.classList.add("hidden"); return;
+      }
+      if (dragMode === "orbit") { orbit.goalYaw -= dx * 0.008; orbit.goalPitch = clamp(orbit.goalPitch + dy * 0.008, -1.25, 1.35); hoverTooltip.classList.add("hidden"); return; }
+      if (dragMode === "pan") {
+        const right = new THREE.Vector3(Math.cos(orbit.yaw), 0, -Math.sin(orbit.yaw));
+        orbit.goalTarget.addScaledVector(right, -dx * 0.03); orbit.goalTarget.y += dy * 0.03; hoverTooltip.classList.add("hidden"); return;
+      }
+      pointer.x = (e.clientX / window.innerWidth) * 2 - 1; pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(clickableMeshes, false);
+      if (hits.length > 0 && hits[0].object.userData.fingerId) {
+        const fid = hits[0].object.userData.fingerId;
+        hoverTooltip.textContent = `${fid.toUpperCase()} • Flex: ${Math.round(state.actual[fid] * 100)}% (Drag to pull)`;
+        hoverTooltip.style.left = (e.clientX + 14) + "px"; hoverTooltip.style.top = (e.clientY + 14) + "px";
+        hoverTooltip.classList.remove("hidden");
+      } else hoverTooltip.classList.add("hidden");
+    });
+
+    window.addEventListener("mouseup", () => { dragMode = null; dragFingerId = null; canvas.classList.remove("dragging-finger", "orbiting"); });
+    canvas.addEventListener("wheel", (e) => { orbit.goalDist = clamp(orbit.goalDist + e.deltaY * 0.025, 10, 58); }, { passive: true });
+    window.addEventListener("resize", () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
+
+    // =========================================================================
+    // 9. SIMULATION, TELEMETRY & LIVE OSCILLOSCOPE
+    // =========================================================================
+    const chartCanvas = document.getElementById("telemetryChart");
+    const chartCtx = chartCanvas.getContext("2d");
+
+    function drawTensionChart(latestN) {
+      state.tensionHistory.push(latestN);
+      if (state.tensionHistory.length > 90) state.tensionHistory.shift();
+      if (!chartCtx) return;
+      const w = chartCanvas.width, h = chartCanvas.height;
+      chartCtx.clearRect(0, 0, w, h);
+      chartCtx.strokeStyle = "rgba(255,255,255,0.08)"; chartCtx.lineWidth = 1;
+      chartCtx.beginPath(); chartCtx.moveTo(0, h * 0.5); chartCtx.lineTo(w, h * 0.5); chartCtx.stroke();
+
+      chartCtx.strokeStyle = "#f59e0b"; chartCtx.lineWidth = 2;
+      chartCtx.beginPath();
+      state.tensionHistory.forEach((val, idx) => {
+        const x = (idx / (state.tensionHistory.length - 1)) * w;
+        const y = h - clamp(val / 65, 0.04, 0.96) * h;
+        if (idx === 0) chartCtx.moveTo(x, y); else chartCtx.lineTo(x, y);
+      });
+      chartCtx.stroke();
+    }
+
+    let lastTime = performance.now();
+    function stepSimulation(dt) {
+      state.time += dt;
+      if (state.turntable) orbit.goalYaw += dt * 0.45;
+
+      if (state.waveMode) {
+        FINGERS.forEach((f, idx) => {
+          const v = 0.48 + 0.46 * Math.sin(state.time * 3.2 - idx * 0.72);
+          state.target[f.id] = clamp(v, 0.02, 0.98);
+          sliderInputs[f.id].value = Math.round(state.target[f.id] * 100);
+        });
+        state.target.opp = 0.55 + 0.25 * Math.sin(state.time * 1.6);
+        sliderOpp.value = Math.round(state.target.opp * 100);
+      }
+
+      const contactCount = checkObjectGrasp();
+      let maxVel = 0;
+
+      FINGERS.forEach(f => {
+        const rig = fingerRigs[f.id];
+        const goal = Math.min(state.target[f.id], rig.contactLimit);
+        const prev = state.actual[f.id];
+        state.actual[f.id] = lerp(prev, goal, 12 * dt);
+        maxVel = Math.max(maxVel, Math.abs(state.actual[f.id] - prev) / Math.max(0.001, dt));
+
+        const t = state.actual[f.id];
+        rig.mcp.joint.rotation.x = clamp(t * 1.05, 0, 1) * f.maxFlex[0];
+        rig.pip.joint.rotation.x = clamp((t - 0.05) * 1.08, 0, 1) * f.maxFlex[1];
+        rig.dip.joint.rotation.x = clamp((t - 0.12) * 1.12, 0, 1) * f.maxFlex[2];
+        servos[f.id].spool.rotation.x = -t * 2.8;
+        sliderLabels[f.id].textContent = Math.round(t * 100) + "%";
+      });
+
+      servoAudio.whirr(maxVel);
+
+      state.actual.opp = lerp(state.actual.opp, state.target.opp, 10 * dt);
+      fingerRigs.thumb.cmcPivot.rotation.y = lerp(0.15, 1.38, state.actual.opp);
+      fingerRigs.thumb.cmcPivot.rotation.z = lerp(0.85, 0.42, state.actual.opp);
+      document.getElementById("valOpp").textContent = Math.round(state.actual.opp * 100) + "%";
+
+      state.actual.wp = lerp(state.actual.wp, state.target.wp, 10 * dt);
+      state.actual.wr = lerp(state.actual.wr, state.target.wr, 10 * dt);
+      wristGroup.rotation.x = (state.actual.wp * Math.PI) / 180;
+      wristGroup.rotation.z = -(state.actual.wr * Math.PI) / 180;
+      document.getElementById("valWristP").textContent = Math.round(state.actual.wp) + "°";
+      document.getElementById("valWristR").textContent = Math.round(state.actual.wr) + "°";
+
+      updateTendons();
+      updateCamera(dt);
+
+      const selF = FINGERS.find(x => x.id === state.selectedFinger) || FINGERS[1];
+      const selVal = state.actual[selF.id];
+      const isPinched = state.objectType !== "none" && fingerRigs[selF.id].contactLimit < 0.98;
+      const tensionNum = 2.0 + selVal * 34 + (isPinched ? Math.max(0, state.target[selF.id] - selVal) * 85 : 0);
+      const torqueNcm = (tensionNum * 0.62).toFixed(1);
+      const travelMm = (selVal * 38.5).toFixed(1);
+      const degM = Math.round((fingerRigs[selF.id].mcp.joint.rotation.x * 180) / Math.PI);
+      const degP = Math.round((fingerRigs[selF.id].pip.joint.rotation.x * 180) / Math.PI);
+      const degD = Math.round((fingerRigs[selF.id].dip.joint.rotation.x * 180) / Math.PI);
+
+      document.getElementById("telFinger").textContent = selF.name + " Finger";
+      document.getElementById("telTension").textContent = tensionNum.toFixed(1) + " N";
+      document.getElementById("telTravel").textContent = `${torqueNcm} N·cm / ${travelMm} mm`;
+      document.getElementById("telAngles").textContent = `${degM}° / ${degP}° / ${degD}°`;
+      document.getElementById("telGrasp").textContent = state.objectType === "none" ? "No Object" : contactCount >= 2 ? `Grasped (${contactCount} contacts)` : `Touching (${contactCount})`;
+      drawTensionChart(tensionNum);
+    }
+
+    function animate(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000); lastTime = now;
+      stepSimulation(dt);
+      renderer.render(scene, camera);
+      requestAnimationFrame(animate);
+    }
+    requestAnimationFrame(animate);
+  })();
+  </script>
+</body>
+</html>

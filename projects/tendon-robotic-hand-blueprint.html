@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Engineering Blueprint — Tendon-Driven Robotic Hand (TRH-3D-001)</title>
+  <style>
+    :root {
+      --bp-bg: #071930;
+      --bp-sheet: #081e3a;
+      --bp-grid-minor: rgba(125, 211, 252, 0.07);
+      --bp-grid-major: rgba(125, 211, 252, 0.18);
+      --bp-line: #e0f2fe;
+      --bp-dim: #7dd3fc;
+      --bp-hidden: rgba(186, 230, 253, 0.45);
+      --bp-flexor: #f59e0b;
+      --bp-extensor: #38bdf8;
+      --bp-servo: #22c55e;
+      --bp-muted: #93c5fd;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body.light-cad {
+      --bp-bg: #e2e8f0;
+      --bp-sheet: #ffffff;
+      --bp-grid-minor: rgba(15, 23, 42, 0.045);
+      --bp-grid-major: rgba(15, 23, 42, 0.11);
+      --bp-line: #0f172a;
+      --bp-dim: #0369a1;
+      --bp-hidden: rgba(51, 65, 85, 0.45);
+      --bp-flexor: #d97706;
+      --bp-extensor: #0284c7;
+      --bp-servo: #15803d;
+      --bp-muted: #475569;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; min-height: 100%;
+      background: var(--bp-bg); color: var(--bp-line); font-family: var(--sans);
+    }
+
+    /* Top Toolbar (Hidden when printing) */
+    .toolbar {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(6, 18, 36, 0.92); backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(125, 211, 252, 0.25);
+      padding: 10px 20px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    }
+    body.light-cad .toolbar { background: rgba(248, 250, 252, 0.95); border-bottom-color: #cbd5e1; color: #0f172a; }
+
+    .tb-left { display: flex; align-items: center; gap: 12px; }
+    .tb-badge {
+      font-family: var(--mono); font-size: 11px; font-weight: 800; letter-spacing: 0.08em;
+      padding: 4px 9px; border-radius: 5px;
+      background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56, 189, 248, 0.45); color: #7dd3fc;
+    }
+    body.light-cad .tb-badge { background: #e0f2fe; border-color: #0284c7; color: #0369a1; }
+
+    .tb-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .tb-btn {
+      font-family: var(--mono); font-size: 11px; font-weight: 700;
+      padding: 6px 10px; border-radius: 6px; cursor: pointer;
+      background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(125, 211, 252, 0.28); color: inherit;
+    }
+    .tb-btn:hover { border-color: var(--bp-flexor); }
+    .tb-btn.active { background: rgba(245, 158, 11, 0.2); border-color: var(--bp-flexor); color: #fde68a; }
+    body.light-cad .tb-btn.active { background: #fef3c7; color: #92400e; }
+
+    .flex-ctrl {
+      display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 11px;
+      padding: 4px 10px; border-radius: 6px; border: 1px solid rgba(125, 211, 252, 0.25);
+    }
+    .flex-ctrl input { width: 95px; accent-color: var(--bp-flexor); cursor: pointer; }
+
+    /* Blueprint Sheet Container */
+    .sheet-wrap {
+      padding: 18px; display: flex; justify-content: center;
+    }
+    .blueprint-sheet {
+      width: 100%; max-width: 1440px;
+      background-color: var(--bp-sheet);
+      background-image:
+        linear-gradient(var(--bp-grid-major) 1px, transparent 1px),
+        linear-gradient(90deg, var(--bp-grid-major) 1px, transparent 1px),
+        linear-gradient(var(--bp-grid-minor) 1px, transparent 1px),
+        linear-gradient(90deg, var(--bp-grid-minor) 1px, transparent 1px);
+      background-size: 80px 80px, 80px 80px, 16px 16px, 16px 16px;
+      border: 2px solid var(--bp-line);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
+      padding: 10px;
+    }
+
+    svg#bpSvg {
+      width: 100%; height: auto; display: block;
+    }
+
+    @media print {
+      .toolbar { display: none !important; }
+      .sheet-wrap { padding: 0; }
+      .blueprint-sheet { border: 1.5px solid #000; box-shadow: none; max-width: none; }
+      @page { size: landscape; margin: 6mm; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div class="tb-left">
+      <span class="tb-badge">DWG NO: TRH-3D-001</span>
+      <strong style="font-size:13px;letter-spacing:0.03em;">TENDON-DRIVEN ROBOTIC HAND — TECHNICAL BLUEPRINT</strong>
+    </div>
+    <div class="tb-controls">
+      <div class="flex-ctrl">
+        <span>SECTION A-A FLEX:</span>
+        <input type="range" id="secFlexSlider" min="0" max="100" value="38" />
+        <span id="secFlexVal">38%</span>
+      </div>
+      <button class="tb-btn active" id="btnLayerDims">Dimensions: ON</button>
+      <button class="tb-btn active" id="btnLayerFlex">Flexor Tendons: ON</button>
+      <button class="tb-btn active" id="btnLayerExt">Extensor Cables: ON</button>
+      <button class="tb-btn" id="btnTheme">Light CAD Print</button>
+      <button class="tb-btn" id="btnDownloadSvg">Export SVG</button>
+      <button class="tb-btn" id="btnPrint">Print / PDF</button>
+    </div>
+  </div>
+
+  <div class="sheet-wrap">
+    <div class="blueprint-sheet">
+      <svg id="bpSvg" viewBox="0 0 1600 1040" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <!-- Arrowhead Markers -->
+          <marker id="arrowStart" markerWidth="8" markerHeight="6" refX="0" refY="3" orient="auto">
+            <polygon points="8,0 0,3 8,6" fill="var(--bp-dim)" />
+          </marker>
+          <marker id="arrowEnd" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+            <polygon points="0,0 8,3 0,6" fill="var(--bp-dim)" />
+          </marker>
+          <marker id="calloutDot" markerWidth="6" markerHeight="6" refX="3" refY="3">
+            <circle cx="3" cy="3" r="2.2" fill="var(--bp-dim)" />
+          </marker>
+          <pattern id="hatchPattern" width="8" height="8" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+            <line x1="0" y1="0" x2="0" y2="8" stroke="var(--bp-hidden)" stroke-width="1" />
+          </pattern>
+        </defs>
+
+        <!-- Outer Sheet Border & Zone Coordinate Frame (A-D / 1-6) -->
+        <rect x="8" y="8" width="1584" height="1024" fill="none" stroke="var(--bp-line)" stroke-width="2.2" />
+        <rect x="26" y="26" width="1548" height="988" fill="none" stroke="var(--bp-line)" stroke-width="1.2" />
+
+        <!-- Zone ticks -->
+        <g id="zoneMarkers" font-family="monospace" font-size="11" fill="var(--bp-muted)" text-anchor="middle"></g>
+
+        <!-- Divider Lines for Multi-View Layout -->
+        <line x1="650" y1="26" x2="650" y2="1014" stroke="var(--bp-hidden)" stroke-width="1" />
+        <line x1="1125" y1="26" x2="1125" y2="755" stroke="var(--bp-hidden)" stroke-width="1" />
+        <line x1="650" y1="535" x2="1125" y2="535" stroke="var(--bp-hidden)" stroke-width="1" />
+        <line x1="650" y1="755" x2="1574" y2="755" stroke="var(--bp-hidden)" stroke-width="1" />
+
+        <!-- =================================================================== -->
+        <!-- VIEW A: PALMAR ORTHOGRAPHIC PROJECTION (FRONT, SCALE 1:1, 1mm=3.4px) -->
+        <!-- =================================================================== -->
+        <g id="viewA">
+          <text x="48" y="56" font-family="monospace" font-size="15" font-weight="bold" fill="var(--bp-line)" letter-spacing="1.5">VIEW A — PALMAR FRONT ORTHOGRAPHIC</text>
+          <text x="48" y="75" font-family="monospace" font-size="11" fill="var(--bp-dim)">SCALE 1:1 • UNITS: mm • CUTAWAY INTERNAL TENDON ROUTING</text>
+
+          <!-- Centerline along Y axis (x = 345) -->
+          <line x1="345" y1="95" x2="345" y2="995" stroke="var(--bp-dim)" stroke-width="0.9" stroke-dasharray="14,4,2,4" />
+          <!-- Wrist Pivot Datum Line (y = 650) -->
+          <line x1="95" y1="650" x2="595" y2="650" stroke="var(--bp-dim)" stroke-width="0.9" stroke-dasharray="14,4,2,4" />
+          <text x="545" y="644" font-family="monospace" font-size="10" fill="var(--bp-dim)">DATUM A (WRIST)</text>
+
+          <!-- Forearm Outer Tapered Shell (y: 650..975, top width 62mm -> 210px, bottom width 76mm -> 258px) -->
+          <polygon points="240,655 450,655 474,975 216,975" fill="url(#hatchPattern)" fill-opacity="0.22" stroke="var(--bp-line)" stroke-width="1.8" />
+          <!-- Forearm Internal Spine Plate (48 x 94 mm) -->
+          <rect x="263" y="662" width="164" height="306" fill="none" stroke="var(--bp-hidden)" stroke-width="1.2" stroke-dasharray="6,4" />
+          <!-- Wrist Collar Ring -->
+          <rect x="236" y="644" width="218" height="28" rx="4" fill="var(--bp-sheet)" stroke="var(--bp-line)" stroke-width="1.6" />
+          <!-- Wrist Ball Joint -->
+          <circle cx="345" cy="638" r="44" fill="none" stroke="var(--bp-hidden)" stroke-width="1.2" stroke-dasharray="5,3" />
+          <circle cx="345" cy="638" r="6" fill="none" stroke="var(--bp-dim)" stroke-width="1.2" />
+
+          <!-- Palm Outer Shell (63.5 x 80 mm -> 216 x 272 px) -->
+          <rect x="237" y="362" width="216" height="272" rx="14" fill="none" stroke="var(--bp-line)" stroke-width="2.0" />
+          <!-- Palm Titanium Skeleton Frame (56 x 76 mm) -->
+          <rect x="250" y="370" width="190" height="258" rx="8" fill="none" stroke="var(--bp-hidden)" stroke-width="1.2" stroke-dasharray="6,4" />
+          <!-- Palmar Silicone Grip Pad (54 x 62 mm) -->
+          <rect x="254" y="395" width="182" height="205" rx="8" fill="url(#hatchPattern)" fill-opacity="0.18" stroke="var(--bp-dim)" stroke-width="1.1" stroke-dasharray="3,3" />
+
+          <!-- Dynamic Finger & Servo Bay Graphics populated cleanly via JS -->
+          <g id="viewAFingers"></g>
+          <g id="viewAServos"></g>
+          <g id="viewATendonsFlex" class="layer-flex"></g>
+          <g id="viewATendonsExt" class="layer-ext"></g>
+          <g id="viewADims" class="layer-dims"></g>
+
+          <!-- Section A-A Cutting Plane Line through Middle Finger -->
+          <line x1="316" y1="88" x2="316" y2="992" stroke="var(--bp-flexor)" stroke-width="1.4" stroke-dasharray="16,5,3,5" />
+          <text x="303" y="102" font-family="monospace" font-size="13" font-weight="bold" fill="var(--bp-flexor)">A</text>
+          <text x="303" y="990" font-family="monospace" font-size="13" font-weight="bold" fill="var(--bp-flexor)">A</text>
+        </g>
+
+        <!-- =================================================================== -->
+        <!-- VIEW B: SECTION A-A LATERAL KINEMATIC CROSS-SECTION (DYNAMIC)       -->
+        <!-- =================================================================== -->
+        <g id="viewB">
+          <text x="670" y="56" font-family="monospace" font-size="15" font-weight="bold" fill="var(--bp-line)" letter-spacing="1.5">SECTION A–A — LATERAL KINEMATIC PROFILE</text>
+          <text x="670" y="75" font-family="monospace" font-size="11" fill="var(--bp-dim)">MIDDLE FINGER • FLEXOR VS EXTENSOR ROUTING • ADJUST FLEX SLIDER ABOVE</text>
+          <g id="viewBDynamic"></g>
+        </g>
+
+        <!-- =================================================================== -->
+        <!-- VIEW C: DETAIL B — JOINT PULLEY & TENDON GUIDE ASSEMBLY (SCALE 4:1) -->
+        <!-- =================================================================== -->
+        <g id="viewC">
+          <text x="670" y="560" font-family="monospace" font-size="14" font-weight="bold" fill="var(--bp-line)" letter-spacing="1.2">DETAIL B — PIP HINGE &amp; TENDON GUIDE (4:1)</text>
+
+          <!-- Cross-section of Titanium Bone + Carbon Dorsal Plate + Silicone Pad -->
+          <rect x="740" y="618" width="215" height="62" rx="6" fill="url(#hatchPattern)" fill-opacity="0.3" stroke="var(--bp-line)" stroke-width="1.8" />
+          <rect x="752" y="596" width="188" height="22" rx="4" fill="none" stroke="var(--bp-line)" stroke-width="1.5" />
+          <rect x="756" y="680" width="180" height="16" rx="4" fill="none" stroke="var(--bp-dim)" stroke-width="1.3" />
+
+          <!-- Hinge Pin Bore -->
+          <circle cx="758" cy="649" r="24" fill="var(--bp-sheet)" stroke="var(--bp-line)" stroke-width="1.8" />
+          <circle cx="758" cy="649" r="10" fill="none" stroke="var(--bp-dim)" stroke-width="1.3" />
+          <line x1="726" y1="649" x2="790" y2="649" stroke="var(--bp-dim)" stroke-width="0.9" stroke-dasharray="10,3,2,3" />
+          <line x1="758" y1="617" x2="758" y2="681" stroke="var(--bp-dim)" stroke-width="0.9" stroke-dasharray="10,3,2,3" />
+
+          <!-- Palmar Tendon Guide Torus & Cable -->
+          <circle cx="835" cy="706" r="10" fill="none" stroke="var(--bp-flexor)" stroke-width="2.2" />
+          <circle cx="835" cy="706" r="4.5" fill="none" stroke="var(--bp-line)" stroke-width="1" />
+          <line x1="695" y1="706" x2="1055" y2="706" stroke="var(--bp-flexor)" stroke-width="3" stroke-dasharray="10,4" class="layer-flex" />
+
+          <!-- Dorsal Extensor Guide & Cable -->
+          <circle cx="835" cy="586" r="7" fill="none" stroke="var(--bp-extensor)" stroke-width="1.8" />
+          <line x1="695" y1="586" x2="1055" y2="586" stroke="var(--bp-extensor)" stroke-width="2" stroke-dasharray="5,4" class="layer-ext" />
+
+          <!-- Detail Callouts -->
+          <g font-family="monospace" font-size="10" fill="var(--bp-dim)">
+            <polyline points="776,635 802,575 860,575" fill="none" stroke="var(--bp-dim)" stroke-width="1" />
+            <text x="864" y="578">TI-6AL-4V PHALANX CORE</text>
+
+            <polyline points="920,602 955,582 990,582" fill="none" stroke="var(--bp-dim)" stroke-width="1" />
+            <text x="994" y="585">CF DORSAL ARMOR</text>
+
+            <polyline points="844,709 875,734 920,734" fill="none" stroke="var(--bp-dim)" stroke-width="1" />
+            <text x="924" y="737" fill="var(--bp-flexor)">TORUS GUIDE (ID 2.6mm) + 1.36mm FLEXOR</text>
+
+            <text x="676" y="737">Ø10.8mm PIN JOINT</text>
+          </g>
+        </g>
+
+        <!-- =================================================================== -->
+        <!-- VIEW D: ACTUATOR / TENDON SPECIFICATIONS & BILL OF MATERIALS        -->
+        <!-- =================================================================== -->
+        <g id="viewD" font-family="monospace">
+          <text x="1145" y="56" font-family="monospace" font-size="15" font-weight="bold" fill="var(--bp-line)" letter-spacing="1.4">ACTUATOR &amp; KINEMATIC TABLE</text>
+          <text x="1145" y="75" font-family="monospace" font-size="11" fill="var(--bp-dim)">5-CHANNEL MICRO-SERVO TENDON MATRIX</text>
+
+          <!-- Finger Spec Table -->
+          <g transform="translate(1145, 95)" font-size="10.5">
+            <rect x="0" y="0" width="412" height="196" fill="none" stroke="var(--bp-line)" stroke-width="1.3" />
+            <line x1="0" y1="28" x2="412" y2="28" stroke="var(--bp-line)" stroke-width="1.2" />
+            <g fill="var(--bp-dim)" font-weight="bold">
+              <text x="8" y="18">CH</text>
+              <text x="42" y="18">DIGIT</text>
+              <text x="112" y="18">PHALANX (mm)</text>
+              <text x="234" y="18">MAX FLEX (°)</text>
+              <text x="342" y="18">SPOOL X</text>
+            </g>
+            <g id="specTableRows" fill="var(--bp-line)"></g>
+          </g>
+
+          <!-- Bill of Materials (BOM) -->
+          <text x="1145" y="328" font-size="14" font-weight="bold" fill="var(--bp-line)" letter-spacing="1.2">BILL OF MATERIALS (BOM)</text>
+          <g transform="translate(1145, 342)" font-size="10.2">
+            <rect x="0" y="0" width="412" height="238" fill="none" stroke="var(--bp-line)" stroke-width="1.3" />
+            <line x1="0" y1="26" x2="412" y2="26" stroke="var(--bp-line)" stroke-width="1.1" />
+            <g fill="var(--bp-dim)" font-weight="bold">
+              <text x="8" y="17">ITEM</text><text x="48" y="17">COMPONENT</text><text x="235" y="17">MATERIAL / SPEC</text><text x="372" y="17">QTY</text>
+            </g>
+            <g fill="var(--bp-line)">
+              <text x="10" y="46">01</text><text x="48" y="46">Forearm Housing</text><text x="235" y="46">Carbon Composite</text><text x="378" y="46">1</text>
+              <text x="10" y="68">02</text><text x="48" y="68">Palm Chassis Frame</text><text x="235" y="68">Ti-6Al-4V CNC</text><text x="378" y="68">1</text>
+              <text x="10" y="90">03</text><text x="48" y="90">Phalanx Links (15x)</text><text x="235" y="90">Ti-6Al-4V / CF</text><text x="375" y="90">15</text>
+              <text x="10" y="112">04</text><text x="48" y="112">Flexor Tendon Cable</text><text x="235" y="112">UHMWPE Ø1.36mm</text><text x="378" y="112">5</text>
+              <text x="10" y="134">05</text><text x="48" y="134">Extensor Return Cable</text><text x="235" y="134">SS Wire Ø0.96mm</text><text x="378" y="134">5</text>
+              <text x="10" y="156">06</text><text x="48" y="156">Micro-Servo + Spool</text><text x="235" y="156">45 N·cm / Ø9.6mm</text><text x="378" y="156">5</text>
+              <text x="10" y="178">07</text><text x="48" y="178">Carpal &amp; Pulley Guides</text><text x="235" y="178">PTFE Torus Ring</text><text x="375" y="178">25</text>
+              <text x="10" y="200">08</text><text x="48" y="200">Palmar &amp; Tip Grip Pads</text><text x="235" y="200">Shore 40A Silicone</text><text x="375" y="200">16</text>
+              <text x="10" y="222">09</text><text x="48" y="222">2-DOF Wrist Gimbal</text><text x="235" y="222">±45° P / ±35° R</text><text x="378" y="222">1</text>
+            </g>
+          </g>
+
+          <!-- Control & Kinematics Schematic -->
+          <text x="1145" y="612" font-size="14" font-weight="bold" fill="var(--bp-line)" letter-spacing="1.2">TENDON DRIVE SCHEMATIC</text>
+          <g transform="translate(1145, 626)" font-size="10">
+            <rect x="0" y="0" width="412" height="110" fill="none" stroke="var(--bp-line)" stroke-width="1.2" />
+            <rect x="14" y="20" width="92" height="44" rx="4" fill="none" stroke="var(--bp-servo)" stroke-width="1.4" />
+            <text x="60" y="39" text-anchor="middle" fill="var(--bp-servo)" font-weight="bold">5x SERVO</text>
+            <text x="60" y="53" text-anchor="middle" fill="var(--bp-line)">Ø9.6mm SPOOL</text>
+
+            <line x1="106" y1="42" x2="148" y2="42" stroke="var(--bp-flexor)" stroke-width="2" marker-end="url(#arrowEnd)" />
+
+            <rect x="150" y="20" width="102" height="44" rx="4" fill="none" stroke="var(--bp-dim)" stroke-width="1.4" />
+            <text x="201" y="39" text-anchor="middle" fill="var(--bp-dim)" font-weight="bold">CARPAL TUNNEL</text>
+            <text x="201" y="53" text-anchor="middle" fill="var(--bp-line)">38.5mm TRAVEL</text>
+
+            <line x1="252" y1="42" x2="294" y2="42" stroke="var(--bp-flexor)" stroke-width="2" marker-end="url(#arrowEnd)" />
+
+            <rect x="296" y="20" width="102" height="44" rx="4" fill="none" stroke="var(--bp-flexor)" stroke-width="1.4" />
+            <text x="347" y="39" text-anchor="middle" fill="var(--bp-flexor)" font-weight="bold">MCP/PIP/DIP</text>
+            <text x="347" y="53" text-anchor="middle" fill="var(--bp-line)">36 N PEAK TENS.</text>
+
+            <text x="14" y="92" fill="var(--bp-muted)">COUPLED RATIO: θ_MCP = 1.05t • θ_PIP = 1.08(t-0.05) • θ_DIP = 1.12(t-0.12)</text>
+          </g>
+        </g>
+
+        <!-- =================================================================== -->
+        <!-- GENERAL NOTES & ISO ENGINEERING TITLE BLOCK (BOTTOM RIGHT)          -->
+        <!-- =================================================================== -->
+        <g id="notesAndTitleBlock" font-family="monospace">
+          <text x="670" y="782" font-size="13" font-weight="bold" fill="var(--bp-line)">GENERAL ENGINEERING NOTES:</text>
+          <g font-size="10.5" fill="var(--bp-muted)">
+            <text x="670" y="804">1. ALL DIMENSIONS IN MILLIMETERS (1 MODEL UNIT = 10 mm) UNLESS SPECIFIED.</text>
+            <text x="670" y="822">2. FLEXOR TENDONS ROUTE PALMARLY THROUGH LOW-FRICTION PTFE TORUS GUIDES.</text>
+            <text x="670" y="840">3. THUMB CMC JOINT PROVIDES 3-DOF OPPOSITION (YAW: 8°–79°, ROLL: 24°–49°).</text>
+            <text x="670" y="858">4. MAXIMUM TENDON EXCURSION: 38.5 mm AT 2.8 RAD SERVO SPOOL ROTATION.</text>
+            <text x="670" y="876">5. EXTENSOR RETURN CABLES ROUTE DORSALLY TO MAINTAIN PASSIVE EXTENSION BIAS.</text>
+            <text x="670" y="894">6. REFERENCE INTERACTIVE 3D MODEL: tendon-robotic-hand-3d.html</text>
+          </g>
+
+          <!-- Legend Box -->
+          <rect x="670" y="918" width="380" height="78" fill="none" stroke="var(--bp-dim)" stroke-width="1.1" />
+          <line x1="690" y1="939" x2="740" y2="939" stroke="var(--bp-flexor)" stroke-width="2.8" stroke-dasharray="10,4" />
+          <text x="752" y="943" font-size="10.5" fill="var(--bp-line)">FLEXOR TENDON (UHMWPE / KEVLAR)</text>
+          <line x1="690" y1="961" x2="740" y2="961" stroke="var(--bp-extensor)" stroke-width="2" stroke-dasharray="5,4" />
+          <text x="752" y="965" font-size="10.5" fill="var(--bp-line)">DORSAL EXTENSOR RETURN CABLE</text>
+          <line x1="690" y1="983" x2="740" y2="983" stroke="var(--bp-dim)" stroke-width="1" stroke-dasharray="14,4,2,4" />
+          <text x="752" y="987" font-size="10.5" fill="var(--bp-line)">CENTERLINE / DATUM AXIS</text>
+
+          <!-- ISO Title Block -->
+          <g transform="translate(1070, 770)">
+            <rect x="0" y="0" width="490" height="230" fill="none" stroke="var(--bp-line)" stroke-width="2" />
+            <line x1="0" y1="54" x2="490" y2="54" stroke="var(--bp-line)" stroke-width="1.3" />
+            <line x1="0" y1="114" x2="490" y2="114" stroke="var(--bp-line)" stroke-width="1.3" />
+            <line x1="0" y1="170" x2="490" y2="170" stroke="var(--bp-line)" stroke-width="1.3" />
+            <line x1="250" y1="114" x2="250" y2="230" stroke="var(--bp-line)" stroke-width="1.3" />
+            <line x1="375" y1="170" x2="375" y2="230" stroke="var(--bp-line)" stroke-width="1.3" />
+
+            <text x="14" y="23" font-size="10" fill="var(--bp-dim)">SYSTEM ASSEMBLY</text>
+            <text x="14" y="44" font-size="17" font-weight="bold" fill="var(--bp-line)">TENDON-DRIVEN ROBOTIC HAND (5-DOF+)</text>
+
+            <text x="14" y="75" font-size="10" fill="var(--bp-dim)">PROJECT / SUBSYSTEM</text>
+            <text x="14" y="98" font-size="13" font-weight="bold" fill="var(--bp-line)">ANTHROPOMORPHIC CABLE-ACTUATED MANIPULATOR</text>
+
+            <text x="14" y="134" font-size="10" fill="var(--bp-dim)">DRAWING NUMBER</text>
+            <text x="14" y="156" font-size="16" font-weight="bold" fill="var(--bp-flexor)">TRH-3D-001</text>
+
+            <text x="264" y="134" font-size="10" fill="var(--bp-dim)">PROJECTION (3RD ANGLE)</text>
+            <!-- Third-Angle Orthographic Projection Symbol -->
+            <circle cx="320" cy="148" r="10" fill="none" stroke="var(--bp-line)" stroke-width="1.2" />
+            <circle cx="320" cy="148" r="5" fill="none" stroke="var(--bp-line)" stroke-width="1.2" />
+            <polygon points="350,143 380,138 380,158 350,153" fill="none" stroke="var(--bp-line)" stroke-width="1.2" />
+            <line x1="304" y1="148" x2="388" y2="148" stroke="var(--bp-dim)" stroke-width="0.8" stroke-dasharray="6,2,2,2" />
+
+            <text x="14" y="190" font-size="10" fill="var(--bp-dim)">MATERIAL</text>
+            <text x="14" y="212" font-size="12" font-weight="bold" fill="var(--bp-line)">TI-6AL-4V / CF / UHMWPE</text>
+
+            <text x="264" y="190" font-size="10" fill="var(--bp-dim)">SCALE / UNITS</text>
+            <text x="264" y="212" font-size="12" font-weight="bold" fill="var(--bp-line)">1:1 / mm</text>
+
+            <text x="388" y="190" font-size="10" fill="var(--bp-dim)">REV / DATE</text>
+            <text x="388" y="212" font-size="12" font-weight="bold" fill="var(--bp-line)">A • 2026-12</text>
+          </g>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    "use strict";
+
+    // Exact dimensions synced 1:1 with tendon-robotic-hand-3d.html (1 unit = 10mm, 1mm = 3.4px)
+    const PX = 3.4;
+    const FINGERS = [
+      { ch: "M1", id: "thumb",  name: "THUMB",  xMm: -34.5, yMm: 23.5, len: [24.0, 20.0, 15.5], rad: 6.2, maxDeg: [54, 66, 60], spoolX: -20, spoolY: -36 },
+      { ch: "M2", id: "index",  name: "INDEX",  xMm: -26.5, yMm: 83.5, len: [31.0, 21.5, 15.5], rad: 5.4, maxDeg: [83, 95, 72], spoolX: -10, spoolY: -61 },
+      { ch: "M3", id: "middle", name: "MIDDLE", xMm: -8.5,  yMm: 87.5, len: [34.5, 23.5, 16.5], rad: 5.6, maxDeg: [83, 95, 72], spoolX:   0, spoolY: -36 },
+      { ch: "M4", id: "ring",   name: "RING",   xMm: 10.0,  yMm: 84.0, len: [32.0, 22.0, 15.8], rad: 5.3, maxDeg: [83, 95, 72], spoolX:  10, spoolY: -61 },
+      { ch: "M5", id: "pinky",  name: "PINKY",  xMm: 27.5,  yMm: 77.0, len: [25.5, 17.5, 13.5], rad: 4.6, maxDeg: [83, 95, 72], spoolX:  20, spoolY: -36 }
+    ];
+
+    const NS = "http://www.w3.org/2000/svg";
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const el = (tag, attrs = {}, parent = null) => {
+      const n = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+      if (parent) parent.appendChild(n);
+      return n;
+    };
+
+    // Zone Markers (1-6 across top/bottom, A-D along left/right)
+    const zm = document.getElementById("zoneMarkers");
+    ["1", "2", "3", "4", "5", "6"].forEach((lbl, i) => {
+      const x = 155 + i * 258;
+      el("text", { x, y: 21 }, zm).textContent = lbl;
+      el("text", { x, y: 1026 }, zm).textContent = lbl;
+    });
+    ["A", "B", "C", "D"].forEach((lbl, i) => {
+      const y = 148 + i * 246;
+      el("text", { x: 17, y }, zm).textContent = lbl;
+      el("text", { x: 1583, y }, zm).textContent = lbl;
+    });
+
+    // Populate Spec Table Rows
+    const tableG = document.getElementById("specTableRows");
+    FINGERS.forEach((f, i) => {
+      const y = 52 + i * 33;
+      if (i > 0) el("line", { x1: 0, y1: y - 20, x2: 412, y2: y - 20, stroke: "var(--bp-hidden)", "stroke-width": 0.7 }, tableG);
+      el("text", { x: 10, y }, tableG).textContent = f.ch;
+      el("text", { x: 42, y, "font-weight": "bold" }, tableG).textContent = f.name;
+      el("text", { x: 112, y }, tableG).textContent = `${f.len[0]} / ${f.len[1]} / ${f.len[2]}`;
+      el("text", { x: 238, y }, tableG).textContent = `${f.maxDeg[0]}° / ${f.maxDeg[1]}° / ${f.maxDeg[2]}°`;
+      el("text", { x: 344, y }, tableG).textContent = `${f.spoolX >= 0 ? "+" : ""}${f.spoolX} mm`;
+    });
+
+    // =========================================================================
+    // RENDER VIEW A: PALMAR FRONT ORTHOGRAPHIC
+    // =========================================================================
+    const ORIGIN_X = 345;
+    const ORIGIN_Y = 650; // Wrist datum (0mm)
+    const fingersG = document.getElementById("viewAFingers");
+    const servosG  = document.getElementById("viewAServos");
+    const flexG    = document.getElementById("viewATendonsFlex");
+    const extG     = document.getElementById("viewATendonsExt");
+    const dimsG    = document.getElementById("viewADims");
+
+    FINGERS.forEach((f) => {
+      const bx = ORIGIN_X + f.xMm * PX;
+      const by = ORIGIN_Y - f.yMm * PX;
+      const isThumb = f.id === "thumb";
+
+      // Draw Servo Motor + Spool in Forearm Bay
+      const sx = ORIGIN_X + f.spoolX * PX;
+      const sy = ORIGIN_Y - f.spoolY * PX;
+      el("rect", { x: sx - 14, y: sy - 20, width: 28, height: 40, rx: 3, fill: "none", stroke: "var(--bp-line)", "stroke-width": 1.3 }, servosG);
+      el("circle", { cx: sx, cy: sy, r: 13, fill: "var(--bp-sheet)", stroke: "var(--bp-servo)", "stroke-width": 1.8 }, servosG);
+      el("circle", { cx: sx, cy: sy, r: 4, fill: "none", stroke: "var(--bp-line)", "stroke-width": 1.1 }, servosG);
+      el("text", { x: sx, y: sy + 32, "font-family": "monospace", "font-size": 9, fill: "var(--bp-servo)", "text-anchor": "middle" }, servosG).textContent = f.ch;
+
+      // Carpal Tunnel Guide Ring
+      const wx = ORIGIN_X + f.spoolX * 0.72 * PX;
+      const wy = ORIGIN_Y + 6;
+      el("circle", { cx: wx, cy: wy, r: 5, fill: "none", stroke: "var(--bp-dim)", "stroke-width": 1.3 }, servosG);
+
+      // Palm Entry Pulley Ring
+      const px = ORIGIN_X + f.xMm * 0.78 * PX;
+      const py = ORIGIN_Y - Math.max(14, f.yMm * 0.55) * PX;
+      el("circle", { cx: px, cy: py, r: 5, fill: "none", stroke: "var(--bp-flexor)", "stroke-width": 1.4 }, servosG);
+
+      // Draw Finger Phalanges (Thumb angled radially outward at 35°)
+      const ang = isThumb ? -0.62 : 0;
+      const fGroup = el("g", { transform: `translate(${bx}, ${by}) rotate(${(ang * 180) / Math.PI})` }, fingersG);
+
+      let curY = 0;
+      const tendonPtsLocal = [];
+      f.len.forEach((L, jIdx) => {
+        const lPx = L * PX;
+        const wPx = f.rad * (jIdx === 0 ? 1.65 : jIdx === 1 ? 1.45 : 1.28) * PX * 0.55;
+        // Joint pin
+        el("circle", { cx: 0, cy: curY, r: wPx * 0.62, fill: "var(--bp-sheet)", stroke: "var(--bp-line)", "stroke-width": 1.5 }, fGroup);
+        el("circle", { cx: 0, cy: curY, r: 2.5, fill: "none", stroke: "var(--bp-dim)", "stroke-width": 1 }, fGroup);
+
+        // Phalanx body
+        el("rect", { x: -wPx, y: curY - lPx, width: wPx * 2, height: lPx, rx: 4, fill: "none", stroke: "var(--bp-line)", "stroke-width": 1.6 }, fGroup);
+        // Rubber grip pad outline
+        el("rect", { x: -wPx * 0.72, y: curY - lPx * 0.85, width: wPx * 1.44, height: lPx * 0.68, rx: 3, fill: "none", stroke: "var(--bp-hidden)", "stroke-width": 0.9, "stroke-dasharray": "3,2" }, fGroup);
+
+        // Pulley eyelet
+        const pyLocal = curY - lPx * (jIdx === 2 ? 0.68 : 0.25);
+        el("circle", { cx: 0, cy: pyLocal, r: 3.5, fill: "none", stroke: "var(--bp-flexor)", "stroke-width": 1.3 }, fGroup);
+
+        // World coordinates for SVG tendon path
+        const gx = bx - pyLocal * Math.sin(ang);
+        const gy = by + pyLocal * Math.cos(ang);
+        tendonPtsLocal.push([gx, gy]);
+
+        if (jIdx === 2) {
+          // Rounded fingertip dome
+          el("path", { d: `M ${-wPx} ${curY - lPx} A ${wPx} ${wPx} 0 0 1 ${wPx} ${curY - lPx}`, fill: "none", stroke: "var(--bp-line)", "stroke-width": 1.6 }, fGroup);
+          const tipY = curY - lPx - wPx - 12;
+          el("text", { x: 0, y: tipY, "font-family": "monospace", "font-size": 9.5, "font-weight": "bold", fill: "var(--bp-line)", "text-anchor": "middle" }, fGroup).textContent = f.name;
+        }
+        curY -= lPx;
+      });
+
+      // Flexor Tendon Polyline from Servo Spool -> Wrist -> Palm -> Phalanges
+      const pts = [[sx, sy], [wx, wy], [px, py], ...tendonPtsLocal].map(p => p.join(",")).join(" ");
+      el("polyline", { points: pts, fill: "none", stroke: "var(--bp-flexor)", "stroke-width": 2.2, "stroke-dasharray": "9,4" }, flexG);
+
+      // Extensor Return Cable (dorsal offset +3px)
+      const ePts = [[sx + 4, sy + 12], [wx + 4, wy], [bx + 3, by], ...tendonPtsLocal.map(p => [p[0] + 3, p[1]])].map(p => p.join(",")).join(" ");
+      el("polyline", { points: ePts, fill: "none", stroke: "var(--bp-extensor)", "stroke-width": 1.3, "stroke-dasharray": "4,4", opacity: 0.75 }, extG);
+    });
+
+    // Helper for Engineering Dimension Callouts
+    const addDimH = (x1, x2, y, label) => {
+      el("line", { x1, y1: y, x2, y2: y, stroke: "var(--bp-dim)", "stroke-width": 1, "marker-start": "url(#arrowStart)", "marker-end": "url(#arrowEnd)" }, dimsG);
+      el("rect", { x: (x1 + x2) / 2 - 26, y: y - 7, width: 52, height: 14, fill: "var(--bp-sheet)" }, dimsG);
+      el("text", { x: (x1 + x2) / 2, y: y + 3.5, "font-family": "monospace", "font-size": 10, fill: "var(--bp-dim)", "text-anchor": "middle" }, dimsG).textContent = label;
+    };
+    const addDimV = (x, y1, y2, label) => {
+      el("line", { x1: x, y1, x2: x, y2, stroke: "var(--bp-dim)", "stroke-width": 1, "marker-start": "url(#arrowStart)", "marker-end": "url(#arrowEnd)" }, dimsG);
+      el("rect", { x: x - 26, y: (y1 + y2) / 2 - 8, width: 52, height: 16, fill: "var(--bp-sheet)" }, dimsG);
+      el("text", { x, y: (y1 + y2) / 2 + 3.5, "font-family": "monospace", "font-size": 10, fill: "var(--bp-dim)", "text-anchor": "middle" }, dimsG).textContent = label;
+    };
+
+    // Key Dimensions on View A
+    addDimH(237, 453, 344, "63.5 mm");   // Palm width
+    addDimH(216, 474, 998, "Ø76.0 mm");  // Forearm base diameter
+    addDimV(525, 362, 634, "80.0 mm");   // Palm height
+    addDimV(525, 655, 975, "102.0 mm");  // Forearm length
+    addDimV(575, 102, 975, "265.0 mm");  // Total overall assembly height
+    addDimV(115, 102, 353, "74.5 mm");   // Middle finger total length
+
+    // =========================================================================
+    // RENDER VIEW B: DYNAMIC SECTION A-A LATERAL CROSS-SECTION
+    // =========================================================================
+    const viewBDyn = document.getElementById("viewBDynamic");
+    const secFlexSlider = document.getElementById("secFlexSlider");
+    const secFlexVal = document.getElementById("secFlexVal");
+
+    function renderSectionAA(flexPct) {
+      viewBDyn.innerHTML = "";
+      const t = flexPct / 100;
+      const sx = 820, wristY = 395; // Base datum inside View B
+
+      // Forearm Lateral Cross-Section
+      el("line", { x1: sx, y1: 110, x2: sx, y2: 515, stroke: "var(--bp-dim)", "stroke-width": 0.9, "stroke-dasharray": "12,4,2,4" }, viewBDyn);
+      el("rect", { x: sx - 26, y: wristY + 4, width: 52, height: 112, rx: 4, fill: "url(#hatchPattern)", "fill-opacity": 0.25, stroke: "var(--bp-line)", "stroke-width": 1.6 }, viewBDyn);
+      // Side view of Servo Spool
+      el("circle", { cx: sx + 12, cy: wristY + 58, r: 13, fill: "var(--bp-sheet)", stroke: "var(--bp-servo)", "stroke-width": 1.8 }, viewBDyn);
+      el("line", { x1: sx + 12, y1: wristY + 58, x2: sx + 12 + Math.cos(-t * 2.8) * 11, y2: wristY + 58 + Math.sin(-t * 2.8) * 11, stroke: "var(--bp-line)", "stroke-width": 1.6 }, viewBDyn);
+
+      // Palm Side Cross-Section (15.5 mm thick -> ~38px)
+      el("rect", { x: sx - 18, y: wristY - 148, width: 36, height: 148, rx: 6, fill: "url(#hatchPattern)", "fill-opacity": 0.25, stroke: "var(--bp-line)", "stroke-width": 1.8 }, viewBDyn);
+      // Palmar Silicone Pad (+Z is to the right in lateral section!)
+      el("rect", { x: sx + 18, y: wristY - 134, width: 6, height: 118, rx: 2, fill: "none", stroke: "var(--bp-dim)", "stroke-width": 1.1 }, viewBDyn);
+      el("text", { x: sx + 32, y: wristY - 70, "font-family": "monospace", "font-size": 9.5, fill: "var(--bp-dim)" }, viewBDyn).textContent = "PALMAR (+Z)";
+      el("text", { x: sx - 96, y: wristY - 70, "font-family": "monospace", "font-size": 9.5, fill: "var(--bp-muted)" }, viewBDyn).textContent = "DORSAL (-Z)";
+
+      // Coupled Middle Finger Kinematics (3 joints curling toward +Z right!)
+      const scaleB = 1.95;
+      const lens = [34.5 * scaleB, 23.5 * scaleB, 16.5 * scaleB];
+      const maxRad = [1.45, 1.65, 1.25];
+      const a0 = clamp(t * 1.05, 0, 1) * maxRad[0];
+      const a1 = clamp((t - 0.05) * 1.08, 0, 1) * maxRad[1];
+      const a2 = clamp((t - 0.12) * 1.12, 0, 1) * maxRad[2];
+      const cumAngles = [a0, a0 + a1, a0 + a1 + a2];
+
+      let cx = sx, cy = wristY - 148;
+      const flexPts = [[sx + 16, wristY + 46], [sx + 21, wristY], [sx + 22, wristY - 75]];
+      const extPts  = [[sx - 18, wristY + 46], [sx - 20, wristY], [sx - 21, wristY - 148]];
+
+      lens.forEach((L, idx) => {
+        const ang = cumAngles[idx];
+        // Note: SVG Y is down, so angle=0 points UP (-Y), flexing toward +X (palmar +Z)
+        const nx = cx + Math.sin(ang) * L;
+        const ny = cy - Math.cos(ang) * L;
+        const perpX = Math.cos(ang), perpY = Math.sin(ang);
+        const halfT = 9 - idx * 1.1;
+
+        const p1 = [cx - perpX * halfT, cy - perpY * halfT];
+        const p2 = [cx + perpX * halfT, cy + perpY * halfT];
+        const p3 = [nx + perpX * halfT, ny + perpY * halfT];
+        const p4 = [nx - perpX * halfT, ny - perpY * halfT];
+
+        el("polygon", {
+          points: [p1, p2, p3, p4].map(p => p.map(v => v.toFixed(1)).join(",")).join(" "),
+          fill: "none", stroke: "var(--bp-line)", "stroke-width": 1.6
+        }, viewBDyn);
+
+        // Joint Circle
+        el("circle", { cx, cy, r: halfT * 0.9, fill: "var(--bp-sheet)", stroke: "var(--bp-line)", "stroke-width": 1.5 }, viewBDyn);
+        el("circle", { cx, cy, r: 2.5, fill: "var(--bp-dim)" }, viewBDyn);
+
+        // Guide points on palmar & dorsal faces
+        const midX = (cx + nx) * 0.5, midY = (cy + ny) * 0.5;
+        flexPts.push([midX + perpX * (halfT + 3), midY + perpY * (halfT + 3)]);
+        extPts.push([midX - perpX * (halfT + 3), midY - perpY * (halfT + 3)]);
+
+        cx = nx; cy = ny;
+      });
+
+      // Draw Flexor & Extensor paths
+      el("polyline", { points: flexPts.map(p => p.map(v => v.toFixed(1)).join(",")).join(" "), fill: "none", stroke: "var(--bp-flexor)", "stroke-width": 2.4, "stroke-dasharray": "9,4", class: "layer-flex" }, viewBDyn);
+      el("polyline", { points: extPts.map(p => p.map(v => v.toFixed(1)).join(",")).join(" "), fill: "none", stroke: "var(--bp-extensor)", "stroke-width": 1.6, "stroke-dasharray": "5,4", class: "layer-ext" }, viewBDyn);
+
+      // Angle Readout
+      const d0 = Math.round(a0 * 180 / Math.PI), d1 = Math.round(a1 * 180 / Math.PI), d2 = Math.round(a2 * 180 / Math.PI);
+      el("text", { x: 672, y: 512, "font-family": "monospace", "font-size": 10.5, fill: "var(--bp-flexor)" }, viewBDyn).textContent =
+        `KINEMATIC STATE: MCP ${d0}° | PIP ${d1}° | DIP ${d2}° | TRAVEL ${(t * 38.5).toFixed(1)}mm`;
+    }
+
+    renderSectionAA(38);
+    secFlexSlider.addEventListener("input", (e) => {
+      secFlexVal.textContent = e.target.value + "%";
+      renderSectionAA(Number(e.target.value));
+      applyLayerVisibility();
+    });
+
+    // =========================================================================
+    // LAYER TOGGLES, THEME SWITCH, PRINT & EXPORT SVG
+    // =========================================================================
+    const layers = { dims: true, flex: true, ext: true };
+    function applyLayerVisibility() {
+      document.querySelectorAll(".layer-dims").forEach(n => n.style.display = layers.dims ? "" : "none");
+      document.querySelectorAll(".layer-flex").forEach(n => n.style.display = layers.flex ? "" : "none");
+      document.querySelectorAll(".layer-ext").forEach(n => n.style.display = layers.ext ? "" : "none");
+    }
+
+    document.getElementById("btnLayerDims").addEventListener("click", (e) => {
+      layers.dims = !layers.dims;
+      e.target.classList.toggle("active", layers.dims);
+      e.target.textContent = layers.dims ? "Dimensions: ON" : "Dimensions: OFF";
+      applyLayerVisibility();
+    });
+    document.getElementById("btnLayerFlex").addEventListener("click", (e) => {
+      layers.flex = !layers.flex;
+      e.target.classList.toggle("active", layers.flex);
+      e.target.textContent = layers.flex ? "Flexor Tendons: ON" : "Flexor Tendons: OFF";
+      applyLayerVisibility();
+    });
+    document.getElementById("btnLayerExt").addEventListener("click", (e) => {
+      layers.ext = !layers.ext;
+      e.target.classList.toggle("active", layers.ext);
+      e.target.textContent = layers.ext ? "Extensor Cables: ON" : "Extensor Cables: OFF";
+      applyLayerVisibility();
+    });
+
+    document.getElementById("btnTheme").addEventListener("click", (e) => {
+      document.body.classList.toggle("light-cad");
+      const light = document.body.classList.contains("light-cad");
+      e.target.textContent = light ? "Blueprint Navy" : "Light CAD Print";
+    });
+
+    document.getElementById("btnPrint").addEventListener("click", () => window.print());
+
+    document.getElementById("btnDownloadSvg").addEventListener("click", () => {
+      const svgEl = document.getElementById("bpSvg");
+      const clone = svgEl.cloneNode(true);
+      const isLight = document.body.classList.contains("light-cad");
+      const bgRect = document.createElementNS(NS, "rect");
+      bgRect.setAttribute("width", "1600"); bgRect.setAttribute("height", "1040");
+      bgRect.setAttribute("fill", isLight ? "#ffffff" : "#081e3a");
+      clone.insertBefore(bgRect, clone.firstChild);
+
+      // Inline CSS custom properties for standalone SVG viewers
+      let raw = new XMLSerializer().serializeToString(clone);
+      const vars = isLight
+        ? { "--bp-line": "#0f172a", "--bp-dim": "#0369a1", "--bp-hidden": "#64748b", "--bp-flexor": "#d97706", "--bp-extensor": "#0284c7", "--bp-servo": "#15803d", "--bp-muted": "#475569", "--bp-sheet": "#ffffff" }
+        : { "--bp-line": "#e0f2fe", "--bp-dim": "#7dd3fc", "--bp-hidden": "#527da3", "--bp-flexor": "#f59e0b", "--bp-extensor": "#38bdf8", "--bp-servo": "#22c55e", "--bp-muted": "#93c5fd", "--bp-sheet": "#081e3a" };
+      for (const [k, v] of Object.entries(vars)) raw = raw.split(`var(${k})`).join(v);
+
+      const blob = new Blob([raw], { type: "image/svg+xml;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = "tendon-robotic-hand-blueprint.svg";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+  })();
+  </script>
+</body>
+</html>

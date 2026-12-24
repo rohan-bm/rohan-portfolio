@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rohan BM | Portfolio — AI Enthusiast</title>
+  <meta name="description" content="Portfolio of Rohan BM — AI Enthusiast & student at Newton School of Technology. Exploring AI & ML, competitive coding, interactive HTML games, and 3D simulations." />
+  <meta name="author" content="Rohan BM" />
+  <meta property="og:title" content="Rohan BM | AI Enthusiast Portfolio" />
+  <meta property="og:description" content="Student at Newton School of Technology · AI & ML · Competitive Coding · Interactive HTML Games." />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#120922" />
+
+  <!-- Inline SVG Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23120922'/%3E%3Crect x='2' y='2' width='60' height='60' rx='12' fill='none' stroke='%23c770f0' stroke-width='2.5' stroke-opacity='0.75'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-weight='700' font-size='26' fill='%23c770f0'%3ER.%3C/text%3E%3C/svg%3E" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Twinkling Starfield & Ambient Purple Glows -->
+  <canvas id="starfield" aria-hidden="true"></canvas>
+  <div class="nebula nebula-top" aria-hidden="true"></div>
+  <div class="nebula nebula-mid" aria-hidden="true"></div>
+  <div class="nebula nebula-bot" aria-hidden="true"></div>
+
+  <!-- Fixed Glassmorphic Navigation Bar -->
+  <header class="navbar" id="navbar">
+    <div class="nav-container">
+      <a href="#home" class="brand" data-route="home" aria-label="Rohan BM — Home">
+        Rbm<span class="brand-dot">.</span>
+      </a>
+
+      <nav class="nav-links" id="navLinks" aria-label="Primary navigation">
+        <a href="#home" class="nav-link is-active" data-route="home">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 10.5L12 3l9 7.5"></path>
+            <path d="M5 9.5V20h14V9.5"></path>
+          </svg>
+          <span>Home</span>
+        </a>
+        <a href="#about" class="nav-link" data-route="about">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="8" r="4"></circle>
+            <path d="M4 20a8 8 0 0 1 16 0"></path>
+          </svg>
+          <span>About</span>
+        </a>
+        <a href="#projects" class="nav-link" data-route="projects">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="13" rx="2"></rect>
+            <path d="M8 21h8M12 17v4"></path>
+          </svg>
+          <span>Projects</span>
+        </a>
+        <a href="#resume" class="nav-link" data-route="resume">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <path d="M14 2v6h6M8 13h8M8 17h5"></path>
+          </svg>
+          <span>Resume</span>
+        </a>
+        <a href="Rohan_BM_Resume.pdf" class="nav-cta" download title="Download Resume PDF">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 19h16"></path>
+          </svg>
+          <span>CV</span>
+        </a>
+      </nav>
+
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="navLinks">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="mainContent">
+    <!-- ==================== HOME VIEW ==================== -->
+    <section class="page-view is-active" id="view-home" data-view="home">
+      <!-- Hero -->
+      <div class="container hero-section">
+        <div class="hero-text">
+          <h1 class="hero-greeting">
+            Hi There! <span class="wave" role="img" aria-label="wave">👋🏻</span>
+          </h1>
+          <h2 class="hero-name">
+            I'M <strong class="purple">ROHAN BM</strong>
+          </h2>
+          <p class="hero-subline">
+            Student at <span class="purple-soft">Newton School of Technology</span>
+          </p>
+
+          <div class="typewriter-row" aria-live="polite">
+            <span id="typewriterText" class="typewriter-text"></span><span class="typewriter-cursor">|</span>
+          </div>
+
+          <div class="hero-actions">
+            <a href="#projects" class="btn btn-primary" data-route="projects">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+              </svg>
+              Explore Projects &amp; Games
+            </a>
+            <a href="Rohan_BM_Resume.pdf" class="btn btn-outline" download>
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 19h16"></path>
+              </svg>
+              Download Resume
+            </a>
+          </div>
+        </div>
+
+        <div class="hero-art" aria-hidden="true">
+          <svg viewBox="0 0 580 420" class="hero-svg">
+            <defs>
+              <radialGradient id="deskGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#a855f7" stop-opacity="0.38" />
+                <stop offset="65%" stop-color="#6b21a8" stop-opacity="0.12" />
+                <stop offset="100%" stop-color="#120922" stop-opacity="0" />
+              </radialGradient>
+              <linearGradient id="screenGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#2b174f" />
+                <stop offset="100%" stop-color="#160c2a" />
+              </linearGradient>
+              <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#c770f0" />
+                <stop offset="100%" stop-color="#7c3aed" />
+              </linearGradient>
+            </defs>
+
+            <!-- Soft ambient aura -->
+            <ellipse cx="290" cy="200" rx="240" ry="175" fill="url(#deskGlow)" />
+
+            <!-- Orbital rings -->
+            <ellipse cx="290" cy="200" rx="242" ry="74" fill="none" stroke="rgba(199,112,240,0.22)" stroke-width="1.2" transform="rotate(-10 290 200)" stroke-dasharray="6 8" />
+            <ellipse cx="290" cy="200" rx="210" ry="128" fill="none" stroke="rgba(139,92,246,0.16)" stroke-width="1" transform="rotate(14 290 200)" />
+
+            <!-- Floating orbital nodes -->
+            <circle cx="88" cy="112" r="5" fill="#c770f0" />
+            <circle cx="496" cy="138" r="6" fill="#a855f7" />
+            <circle cx="456" cy="68" r="3.5" fill="#e9d5ff" />
+            <circle cx="136" cy="322" r="4" fill="#c084fc" />
+
+            <!-- Main Laptop/Monitor Window -->
+            <g class="float-slow">
+              <rect x="132" y="64" width="316" height="202" rx="14" fill="url(#screenGrad)" stroke="#c770f0" stroke-width="2" stroke-opacity="0.72" />
+              <rect x="132" y="64" width="316" height="32" rx="14" fill="rgba(199,112,240,0.15)" />
+              <rect x="132" y="82" width="316" height="14" fill="rgba(199,112,240,0.15)" />
+              <circle cx="152" cy="80" r="4.5" fill="#f472b6" />
+              <circle cx="168" cy="80" r="4.5" fill="#c084fc" />
+              <circle cx="184" cy="80" r="4.5" fill="#60a5fa" />
+              <text x="206" y="84" fill="#d8b4fe" font-family="JetBrains Mono, monospace" font-size="11">rohan_ai.py</text>
+
+              <!-- Code lines (completely unobstructed) -->
+              <text x="154" y="124" fill="#c770f0" font-family="JetBrains Mono, monospace" font-size="12">import</text>
+              <text x="206" y="124" fill="#f5f3ff" font-family="JetBrains Mono, monospace" font-size="12">neural_mind as ai</text>
+
+              <text x="154" y="152" fill="#a78bfa" font-family="JetBrains Mono, monospace" font-size="12">class</text>
+              <text x="198" y="152" fill="#f0abfc" font-family="JetBrains Mono, monospace" font-size="12">RohanBM:</text>
+
+              <text x="172" y="179" fill="#d4c8e8" font-family="JetBrains Mono, monospace" font-size="11.5">role = "AI Enthusiast"</text>
+              <text x="172" y="204" fill="#d4c8e8" font-family="JetBrains Mono, monospace" font-size="11.5">hobby = "Competitive Coding"</text>
+              <text x="172" y="229" fill="#c084fc" font-family="JetBrains Mono, monospace" font-size="11.5">school = "Newton School"</text>
+              <rect x="352" y="218" width="8" height="14" fill="#c770f0" opacity="0.9" />
+            </g>
+
+            <!-- Desk Base -->
+            <rect x="242" y="266" width="96" height="30" rx="6" fill="#231242" stroke="rgba(199,112,240,0.42)" />
+            <path d="M110 296 H470" stroke="url(#accentGrad)" stroke-width="3" stroke-linecap="round" opacity="0.82" />
+
+            <!-- Floating Game Badge (cleanly below-left of screen) -->
+            <g class="float-med">
+              <rect x="36" y="286" width="126" height="66" rx="12" fill="rgba(25,14,46,0.95)" stroke="#c770f0" stroke-width="1.6" />
+              <path d="M74 313 h14 M81 306 v14" stroke="#e9d5ff" stroke-width="2.6" stroke-linecap="round" />
+              <circle cx="110" cy="309" r="3.6" fill="#c770f0" />
+              <circle cx="120" cy="317" r="3.6" fill="#f0abfc" />
+              <text x="99" y="340" text-anchor="middle" fill="#d8b4fe" font-family="JetBrains Mono, monospace" font-size="9.5" letter-spacing="0.8">HTML GAMES</text>
+            </g>
+
+            <!-- Floating Neural Card (cleanly below-right of screen) -->
+            <g class="float-med">
+              <rect x="418" y="274" width="130" height="88" rx="12" fill="rgba(25,14,46,0.95)" stroke="#a855f7" stroke-width="1.6" />
+              <line x1="444" y1="302" x2="482" y2="294" stroke="#c770f0" stroke-width="1.2" opacity="0.78" />
+              <line x1="444" y1="302" x2="482" y2="318" stroke="#c770f0" stroke-width="1.2" opacity="0.78" />
+              <line x1="444" y1="334" x2="482" y2="318" stroke="#c770f0" stroke-width="1.2" opacity="0.78" />
+              <line x1="444" y1="334" x2="482" y2="342" stroke="#c770f0" stroke-width="1.2" opacity="0.78" />
+              <line x1="482" y1="294" x2="520" y2="318" stroke="#e9d5ff" stroke-width="1.2" opacity="0.78" />
+              <line x1="482" y1="318" x2="520" y2="318" stroke="#e9d5ff" stroke-width="1.2" opacity="0.78" />
+              <line x1="482" y1="342" x2="520" y2="318" stroke="#e9d5ff" stroke-width="1.2" opacity="0.78" />
+              <circle cx="444" cy="302" r="5" fill="#9333ea" stroke="#f5f3ff" stroke-width="1.2" />
+              <circle cx="444" cy="334" r="5" fill="#9333ea" stroke="#f5f3ff" stroke-width="1.2" />
+              <circle cx="482" cy="294" r="5" fill="#c770f0" stroke="#f5f3ff" stroke-width="1.2" />
+              <circle cx="482" cy="318" r="5" fill="#c770f0" stroke="#f5f3ff" stroke-width="1.2" />
+              <circle cx="482" cy="342" r="5" fill="#c770f0" stroke="#f5f3ff" stroke-width="1.2" />
+              <circle cx="520" cy="318" r="6" fill="#f0abfc" stroke="#ffffff" stroke-width="1.4" />
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Introduction Section -->
+      <div class="container intro-section">
+        <div class="intro-text">
+          <h2 class="section-heading">
+            LET ME <span class="purple">INTRODUCE</span> MYSELF
+          </h2>
+          <p class="intro-body">
+            I'm into <span class="purple-italic">technology and AI</span>, and I love turning curiosity into real, interactive software that runs right in the browser.
+          </p>
+          <p class="intro-body">
+            I'm currently studying at <span class="purple-italic">Newton School of Technology</span>, focused on building strong computer science foundations while exploring the world of <span class="purple-italic">Artificial Intelligence and Machine Learning</span>.
+          </p>
+          <p class="intro-body">
+            I practice <span class="purple-italic">competitive coding</span> as a hobby to sharpen my algorithmic thinking, and I enjoy working with <span class="purple-italic">Python, C++, JavaScript, and HTML5</span>.
+          </p>
+          <p class="intro-body">
+            Whenever I get time, I build playable <span class="purple-italic">HTML browser games</span>, <span class="purple-italic">3D simulators</span>, and lightweight <span class="purple-italic">AI tools</span>.
+          </p>
+        </div>
+
+        <div class="intro-avatar" aria-hidden="true">
+          <div class="avatar-ring">
+            <svg viewBox="0 0 240 240" class="avatar-svg">
+              <defs>
+                <radialGradient id="avBg" cx="50%" cy="35%" r="65%">
+                  <stop offset="0%" stop-color="#c084fc" />
+                  <stop offset="60%" stop-color="#7c3aed" />
+                  <stop offset="100%" stop-color="#3b0764" />
+                </radialGradient>
+                <clipPath id="circleClip">
+                  <circle cx="120" cy="120" r="108" />
+                </clipPath>
+              </defs>
+              <circle cx="120" cy="120" r="108" fill="url(#avBg)" />
+              <g clip-path="url(#circleClip)">
+                <!-- Subtle grid halo -->
+                <circle cx="120" cy="108" r="72" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="1.2" />
+                <!-- Shoulders / hoodie -->
+                <path d="M44 240 C48 184, 78 164, 120 164 C162 164, 192 184, 196 240 Z" fill="#1e1135" />
+                <path d="M96 164 L120 198 L144 164" fill="none" stroke="#c770f0" stroke-width="3" stroke-linejoin="round" />
+                <!-- Neck -->
+                <rect x="106" y="138" width="28" height="32" rx="12" fill="#e6b89c" />
+                <!-- Head -->
+                <ellipse cx="120" cy="106" rx="40" ry="46" fill="#f1c6ab" />
+                <!-- Hair -->
+                <path d="M78 102 C76 62, 102 48, 126 52 C152 56, 166 74, 162 104 C156 84, 144 76, 124 76 C100 76, 86 84, 78 102 Z" fill="#180c2e" />
+                <path d="M84 82 C98 60, 128 56, 150 72" fill="none" stroke="#3b1d6a" stroke-width="2" stroke-linecap="round" opacity="0.6" />
+                <!-- Minimalist stylish glasses -->
+                <rect x="92" y="99" width="22" height="14" rx="5" fill="rgba(255,255,255,0.12)" stroke="#1e1135" stroke-width="2.6" />
+                <rect x="126" y="99" width="22" height="14" rx="5" fill="rgba(255,255,255,0.12)" stroke="#1e1135" stroke-width="2.6" />
+                <line x1="114" y1="105" x2="126" y2="105" stroke="#1e1135" stroke-width="2.4" />
+                <!-- Eyes & confident smile -->
+                <circle cx="103" cy="106" r="2.6" fill="#1e1135" />
+                <circle cx="137" cy="106" r="2.6" fill="#1e1135" />
+                <path d="M108 128 Q120 137 132 128" fill="none" stroke="#7c4a3d" stroke-width="2.6" stroke-linecap="round" />
+                <!-- Headphones accent -->
+                <path d="M78 106 C76 74, 96 54, 120 54 C144 54, 164 74, 162 106" fill="none" stroke="#e9d5ff" stroke-width="4" opacity="0.85" />
+                <rect x="70" y="98" width="12" height="26" rx="6" fill="#c770f0" stroke="#1e1135" stroke-width="1.5" />
+                <rect x="158" y="98" width="12" height="26" rx="6" fill="#c770f0" stroke="#1e1135" stroke-width="1.5" />
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Find Me On -->
+      <div class="container connect-section">
+        <h2 class="section-heading">FIND ME ON</h2>
+        <p class="connect-sub">Feel free to <span class="purple">connect</span> with me</p>
+        <div class="social-row">
+          <a href="https://github.com/rohan-bm" target="_blank" rel="noreferrer noopener" class="social-circle" aria-label="GitHub" title="GitHub">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+              <path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.18-3.37-1.18-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.89 1.52 2.34 1.08 2.91.83.09-.65.35-1.08.63-1.33-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"></path>
+            </svg>
+          </a>
+          <a href="https://www.linkedin.com/" target="_blank" rel="noreferrer noopener" class="social-circle" aria-label="LinkedIn" title="LinkedIn">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true">
+              <path d="M6.94 8.5H3.56V19.5H6.94V8.5ZM5.25 3.5a1.97 1.97 0 1 0 0 3.94 1.97 1.97 0 0 0 0-3.94ZM20.44 13.02c0-3.2-1.71-4.69-3.99-4.69a3.44 3.44 0 0 0-3.12 1.72V8.5H10c.04.96 0 11 0 11h3.33v-6.14c0-.33.02-.66.12-.89a1.81 1.81 0 0 1 1.7-1.22c1.2 0 1.68.92 1.68 2.26v5.99h3.33v-6.48h.28Z"></path>
+            </svg>
+          </a>
+          <a href="mailto:rohanbm@example.com" class="social-circle" aria-label="Email" title="Email Rohan BM">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+              <path d="M3 7l9 6 9-6"></path>
+            </svg>
+          </a>
+          <a href="#resume" class="social-circle" data-route="resume" aria-label="Resume" title="View Resume">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <path d="M14 2v6h6M8 13h8M8 17h5"></path>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ABOUT VIEW ==================== -->
+    <section class="page-view" id="view-about" data-view="about">
+      <div class="container about-hero">
+        <div class="about-copy">
+          <h1 class="section-heading">Know Who <span class="purple">I'M</span></h1>
+          <div class="about-card">
+            <p>
+              Hi everyone! I am <span class="purple">Rohan BM</span>, a <span class="purple">technology and AI enthusiast</span> currently studying at <span class="purple">Newton School of Technology</span>.
+            </p>
+            <p>
+              I am genuinely passionate about <span class="purple">technology and AI</span>, and I am deeply interested in learning <span class="purple">Artificial Intelligence (AI) and Machine Learning (ML)</span> — from mathematical foundations like linear regression to modern LLM workflows.
+            </p>
+            <p>
+              Outside of building interactive web apps and HTML games, here are the activities I love spending time on:
+            </p>
+            <ul class="hobby-list">
+              <li>
+                <span class="hobby-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+                </span>
+                <span><strong>Competitive Coding</strong> — my go-to hobby for sharpening DSA &amp; algorithmic problem solving</span>
+              </li>
+              <li>
+                <span class="hobby-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path></svg>
+                </span>
+                <span><strong>Learning AI &amp; Machine Learning</strong> — exploring models, Python experiments &amp; AI tools</span>
+              </li>
+              <li>
+                <span class="hobby-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="4"></rect><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"></path></svg>
+                </span>
+                <span><strong>Building HTML Games &amp; 3D Demos</strong> — creating fast, playable projects right in the browser</span>
+              </li>
+            </ul>
+
+            <blockquote class="about-quote">
+              “Stay curious, master the fundamentals, and build things that push technology forward.”
+              <footer>— Rohan BM</footer>
+            </blockquote>
+          </div>
+        </div>
+
+        <div class="about-art" aria-hidden="true">
+          <svg viewBox="0 0 420 360" class="about-svg">
+            <defs>
+              <radialGradient id="aiAura" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#c770f0" stop-opacity="0.34" />
+                <stop offset="100%" stop-color="#120922" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+            <circle cx="210" cy="180" r="160" fill="url(#aiAura)" />
+            <!-- Hexagon AI Core -->
+            <polygon points="210,56 312,115 312,233 210,292 108,233 108,115" fill="rgba(26,15,48,0.8)" stroke="#c770f0" stroke-width="2" />
+            <polygon points="210,92 280,132 280,214 210,254 140,214 140,132" fill="rgba(124,58,237,0.16)" stroke="#a855f7" stroke-width="1.4" stroke-dasharray="5 5" />
+            <!-- Graph connections -->
+            <line x1="210" y1="56" x2="210" y2="174" stroke="#c770f0" stroke-width="1.4" opacity="0.6" />
+            <line x1="108" y1="115" x2="210" y2="174" stroke="#c770f0" stroke-width="1.4" opacity="0.6" />
+            <line x1="312" y1="115" x2="210" y2="174" stroke="#c770f0" stroke-width="1.4" opacity="0.6" />
+            <line x1="108" y1="233" x2="210" y2="174" stroke="#c770f0" stroke-width="1.4" opacity="0.6" />
+            <line x1="312" y1="233" x2="210" y2="174" stroke="#c770f0" stroke-width="1.4" opacity="0.6" />
+            <line x1="210" y1="292" x2="210" y2="174" stroke="#c770f0" stroke-width="1.4" opacity="0.6" />
+            <!-- Vertices -->
+            <circle cx="210" cy="56" r="8" fill="#c770f0" stroke="#fff" stroke-width="1.5" />
+            <circle cx="312" cy="115" r="8" fill="#9333ea" stroke="#fff" stroke-width="1.5" />
+            <circle cx="312" cy="233" r="8" fill="#c770f0" stroke="#fff" stroke-width="1.5" />
+            <circle cx="210" cy="292" r="8" fill="#9333ea" stroke="#fff" stroke-width="1.5" />
+            <circle cx="108" cy="233" r="8" fill="#c770f0" stroke="#fff" stroke-width="1.5" />
+            <circle cx="108" cy="115" r="8" fill="#9333ea" stroke="#fff" stroke-width="1.5" />
+            <!-- Center Badge -->
+            <circle cx="210" cy="174" r="44" fill="#180d30" stroke="#f0abfc" stroke-width="2.2" />
+            <text x="210" y="170" text-anchor="middle" fill="#f5f3ff" font-family="JetBrains Mono, monospace" font-weight="700" font-size="20">AI</text>
+            <text x="210" y="191" text-anchor="middle" fill="#c770f0" font-family="JetBrains Mono, monospace" font-size="11">&amp; ML</text>
+            <!-- Floating tags -->
+            <rect x="40" y="294" width="128" height="32" rx="16" fill="rgba(26,15,48,0.92)" stroke="#a855f7" stroke-width="1.2" />
+            <text x="104" y="314" text-anchor="middle" fill="#e9d5ff" font-family="JetBrains Mono, monospace" font-size="11">&lt;DSA / CP /&gt;</text>
+            <rect x="266" y="34" width="120" height="32" rx="16" fill="rgba(26,15,48,0.92)" stroke="#c770f0" stroke-width="1.2" />
+            <text x="326" y="54" text-anchor="middle" fill="#e9d5ff" font-family="JetBrains Mono, monospace" font-size="11">NST Student</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Professional Skillset -->
+      <div class="container skills-section">
+        <h2 class="section-heading centered">Professional <span class="purple">Skillset</span></h2>
+        <div class="skill-grid">
+          <div class="skill-pill"><span class="skill-sym">Py</span><span>Python</span></div>
+          <div class="skill-pill"><span class="skill-sym">C++</span><span>C++</span></div>
+          <div class="skill-pill"><span class="skill-sym">JS</span><span>JavaScript</span></div>
+          <div class="skill-pill"><span class="skill-sym">&lt;/&gt;</span><span>HTML5</span></div>
+          <div class="skill-pill"><span class="skill-sym">#</span><span>CSS3</span></div>
+          <div class="skill-pill"><span class="skill-sym">AI</span><span>AI &amp; ML Basics</span></div>
+          <div class="skill-pill"><span class="skill-sym">f(x)</span><span>Linear Regression</span></div>
+          <div class="skill-pill"><span class="skill-sym">O(n)</span><span>Competitive Coding</span></div>
+          <div class="skill-pill"><span class="skill-sym">◈</span><span>Data Structures</span></div>
+          <div class="skill-pill"><span class="skill-sym">2D</span><span>HTML5 Canvas</span></div>
+          <div class="skill-pill"><span class="skill-sym">3D</span><span>WebGL / 3D Sims</span></div>
+          <div class="skill-pill"><span class="skill-sym">git</span><span>Git</span></div>
+          <div class="skill-pill"><span class="skill-sym">▲</span><span>Vercel</span></div>
+          <div class="skill-pill"><span class="skill-sym">✦</span><span>LLM Prompting</span></div>
+        </div>
+      </div>
+
+      <!-- Tools I Use -->
+      <div class="container skills-section">
+        <h2 class="section-heading centered"><span class="purple">Tools</span> I use</h2>
+        <div class="skill-grid">
+          <div class="skill-pill"><span class="skill-sym">⌘</span><span>macOS</span></div>
+          <div class="skill-pill"><span class="skill-sym">VS</span><span>VS Code</span></div>
+          <div class="skill-pill"><span class="skill-sym">◎</span><span>Google Chrome</span></div>
+          <div class="skill-pill"><span class="skill-sym">&gt;_</span><span>Terminal</span></div>
+          <div class="skill-pill"><span class="skill-sym">GH</span><span>GitHub</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PROJECTS VIEW ==================== -->
+    <section class="page-view" id="view-projects" data-view="projects">
+      <div class="container projects-section">
+        <div class="projects-header">
+          <h1 class="section-heading centered">My Recent <span class="purple">Works</span></h1>
+          <p class="section-subtitle">Here are the HTML games, 3D simulations, and AI/ML projects I've built.</p>
+
+          <div class="filter-bar" role="tablist" aria-label="Filter projects">
+            <button class="filter-btn is-active" type="button" data-filter="all" role="tab" aria-selected="true">All (6)</button>
+            <button class="filter-btn" type="button" data-filter="games" role="tab" aria-selected="false">HTML Games (3)</button>
+            <button class="filter-btn" type="button" data-filter="ai" role="tab" aria-selected="false">AI &amp; ML (2)</button>
+            <button class="filter-btn" type="button" data-filter="sims" role="tab" aria-selected="false">3D &amp; Sims (1)</button>
+          </div>
+        </div>
+
+        <div class="project-grid" id="projectGrid">
+          <!-- 1. SUNBREAK -->
+          <article class="project-card" data-category="games">
+            <div class="project-thumb">
+              <svg viewBox="0 0 480 270" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <defs>
+                  <radialGradient id="sbSun" cx="50%" cy="46%" r="54%">
+                    <stop offset="0%" stop-color="#ffe6a3" stop-opacity="0.95" />
+                    <stop offset="35%" stop-color="#f5c86b" stop-opacity="0.45" />
+                    <stop offset="72%" stop-color="#a855f7" stop-opacity="0.22" />
+                    <stop offset="100%" stop-color="#140c24" stop-opacity="0" />
+                  </radialGradient>
+                </defs>
+                <rect width="480" height="270" fill="#140c24" />
+                <circle cx="240" cy="126" r="145" fill="url(#sbSun)" />
+                <circle cx="240" cy="126" r="42" fill="none" stroke="#f5c86b" stroke-width="2.2" />
+                <circle cx="240" cy="126" r="72" fill="none" stroke="rgba(245,200,107,0.38)" stroke-width="1.2" stroke-dasharray="6 6" />
+                <circle cx="240" cy="126" r="106" fill="none" stroke="rgba(199,112,240,0.32)" stroke-width="1.2" />
+                <path d="M240 28 L250 112 L240 126 L230 112 Z" fill="#ffe6a3" />
+                <path d="M0 232 L130 186 L240 218 L352 180 L480 228 L480 270 L0 270 Z" fill="rgba(18,10,34,0.9)" stroke="rgba(245,200,107,0.28)" stroke-width="1" />
+                <text x="24" y="34" fill="#ffe6a3" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="1.6">HTML GAME · 60 FPS</text>
+              </svg>
+              <span class="thumb-badge">HTML Game</span>
+            </div>
+            <div class="project-body">
+              <h3 class="project-title">SUNBREAK</h3>
+              <p class="project-desc">
+                Single-file atmospheric solar sanctuary action game built in HTML5 Canvas with custom lighting effects, upgrade loops, pause/retry states, and responsive controls.
+              </p>
+              <div class="project-tags">
+                <span>HTML5</span><span>Canvas 2D</span><span>JavaScript</span>
+              </div>
+              <div class="project-actions">
+                <a href="projects/sunbreak.html" target="_blank" rel="noreferrer" class="btn btn-primary btn-sm">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+                  Play Game
+                </a>
+                <a href="projects/sunbreak.html" class="btn btn-outline btn-sm">Open Here</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- 2. BATTLEGROUNDS 3D -->
+          <article class="project-card" data-category="games">
+            <div class="project-thumb">
+              <svg viewBox="0 0 480 270" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <rect width="480" height="270" fill="#10091f" />
+                <circle cx="240" cy="142" r="102" fill="none" stroke="rgba(56,189,248,0.26)" stroke-width="1.2" />
+                <circle cx="240" cy="142" r="68" fill="none" stroke="rgba(199,112,240,0.45)" stroke-width="1.4" stroke-dasharray="5 4" />
+                <circle cx="240" cy="142" r="30" fill="none" stroke="rgba(245,158,11,0.8)" stroke-width="1.8" />
+                <path d="M0 142 H480 M240 16 V258" stroke="rgba(199,112,240,0.18)" stroke-width="1" />
+                <path d="M112 258 L240 142 L368 258" fill="none" stroke="rgba(245,158,11,0.4)" stroke-width="1.3" />
+                <path d="M240 142 L316 84" stroke="#38bdf8" stroke-width="2" />
+                <circle cx="316" cy="84" r="5" fill="#ef4444" />
+                <circle cx="192" cy="106" r="4" fill="#22c55e" />
+                <circle cx="268" cy="180" r="4" fill="#f59e0b" />
+                <text x="24" y="34" fill="#38bdf8" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="1.4">3D TACTICAL · 7 WEAPONS</text>
+              </svg>
+              <span class="thumb-badge">3D Game</span>
+            </div>
+            <div class="project-body">
+              <h3 class="project-title">BATTLEGROUNDS 3D</h3>
+              <p class="project-desc">
+                Browser-native 3D tactical royale featuring 7 weapons, difficulty scaling, vehicles, shrinking safe &amp; electric blue zones, interactive map waypoints, and live HUD telemetry.
+              </p>
+              <div class="project-tags">
+                <span>HTML5</span><span>3D / WebGL</span><span>JavaScript</span>
+              </div>
+              <div class="project-actions">
+                <a href="projects/battle-royale-3d.html" target="_blank" rel="noreferrer" class="btn btn-primary btn-sm">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+                  Play Game
+                </a>
+                <a href="projects/battle-royale-3d.html" class="btn btn-outline btn-sm">Open Here</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- 3. BATTLEGROUNDS 2D -->
+          <article class="project-card" data-category="games">
+            <div class="project-thumb">
+              <svg viewBox="0 0 480 270" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <defs>
+                  <pattern id="tacGrid" width="28" height="28" patternUnits="userSpaceOnUse">
+                    <path d="M 28 0 L 0 0 0 28" fill="none" stroke="rgba(199,112,240,0.12)" stroke-width="0.8" />
+                  </pattern>
+                </defs>
+                <rect width="480" height="270" fill="#130b24" />
+                <rect width="480" height="270" fill="url(#tacGrid)" />
+                <circle cx="240" cy="140" r="88" fill="rgba(56,189,248,0.08)" stroke="#38bdf8" stroke-width="2" stroke-dasharray="8 5" />
+                <circle cx="240" cy="140" r="52" fill="rgba(199,112,240,0.1)" stroke="#f59e0b" stroke-width="1.8" />
+                <rect x="206" y="114" width="28" height="20" rx="3" fill="#2e1a54" stroke="#c770f0" stroke-width="1.2" />
+                <rect x="252" y="148" width="24" height="18" rx="3" fill="#2e1a54" stroke="#c770f0" stroke-width="1.2" />
+                <circle cx="238" cy="140" r="6" fill="#22c55e" stroke="#fff" stroke-width="1.4" />
+                <text x="24" y="34" fill="#c770f0" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="1.4">TOP-DOWN ROYALE · 2D</text>
+              </svg>
+              <span class="thumb-badge">2D Game</span>
+            </div>
+            <div class="project-body">
+              <h3 class="project-title">BATTLEGROUNDS 2D</h3>
+              <p class="project-desc">
+                Fast-paced top-down tactical royale HTML game with 7 PUBG-inspired weapons, tiered loot &amp; armor, shrinking blue zone phases, compass bar, and clickable minimap waypoints.
+              </p>
+              <div class="project-tags">
+                <span>HTML5</span><span>Canvas 2D</span><span>Game Design</span>
+              </div>
+              <div class="project-actions">
+                <a href="projects/battle-royale.html" target="_blank" rel="noreferrer" class="btn btn-primary btn-sm">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+                  Play Game
+                </a>
+                <a href="projects/battle-royale.html" class="btn btn-outline btn-sm">Open Here</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- 4. Tendon-Driven Robotic Hand 3D -->
+          <article class="project-card" data-category="sims">
+            <div class="project-thumb">
+              <svg viewBox="0 0 480 270" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <defs>
+                  <pattern id="bpG" width="24" height="24" patternUnits="userSpaceOnUse">
+                    <path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(199,112,240,0.14)" stroke-width="0.7" />
+                  </pattern>
+                </defs>
+                <rect width="480" height="270" fill="#100921" />
+                <rect width="480" height="270" fill="url(#bpG)" />
+                <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="180" y="156" width="120" height="78" rx="14" stroke="#e9d5ff" stroke-width="1.6" />
+                  <path d="M196 156 L188 108 L184 68" stroke="#e9d5ff" stroke-width="1.8" />
+                  <path d="M224 156 L222 92 L222 44" stroke="#e9d5ff" stroke-width="1.8" />
+                  <path d="M256 156 L260 88 L262 40" stroke="#e9d5ff" stroke-width="1.8" />
+                  <path d="M284 156 L296 106 L304 66" stroke="#e9d5ff" stroke-width="1.8" />
+                  <path d="M180 190 L144 166 L124 134" stroke="#e9d5ff" stroke-width="1.8" />
+                  <path d="M200 234 C200 186, 194 134, 184 68" stroke="#c770f0" stroke-width="1.6" stroke-dasharray="4 4" />
+                  <path d="M228 234 C228 182, 224 120, 222 44" stroke="#c770f0" stroke-width="1.6" stroke-dasharray="4 4" />
+                  <path d="M258 234 C258 180, 260 118, 262 40" stroke="#c770f0" stroke-width="1.6" stroke-dasharray="4 4" />
+                  <path d="M282 234 C282 184, 294 134, 304 66" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4 4" />
+                  <circle cx="188" cy="108" r="4.5" fill="#100921" stroke="#c770f0" stroke-width="1.6" />
+                  <circle cx="222" cy="92" r="4.5" fill="#100921" stroke="#c770f0" stroke-width="1.6" />
+                  <circle cx="260" cy="88" r="4.5" fill="#100921" stroke="#c770f0" stroke-width="1.6" />
+                  <circle cx="296" cy="106" r="4.5" fill="#100921" stroke="#38bdf8" stroke-width="1.6" />
+                </g>
+                <text x="24" y="34" fill="#d8b4fe" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="1.4">TRH-3D-001 · SIMULATOR</text>
+              </svg>
+              <span class="thumb-badge">3D Simulator</span>
+            </div>
+            <div class="project-body">
+              <h3 class="project-title">Robotic Hand 3D</h3>
+              <p class="project-desc">
+                Interactive 3D simulator of a tendon-driven robotic hand with finger articulation, orbit camera controls, and linked CAD engineering blueprints for joints &amp; DOF.
+              </p>
+              <div class="project-tags">
+                <span>3D Sim</span><span>Kinematics</span><span>SVG CAD</span>
+              </div>
+              <div class="project-actions">
+                <a href="projects/tendon-robotic-hand-3d.html" target="_blank" rel="noreferrer" class="btn btn-primary btn-sm">Launch 3D</a>
+                <a href="projects/tendon-robotic-hand-blueprint.html" target="_blank" rel="noreferrer" class="btn btn-outline btn-sm">Blueprint</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- 5. LLM Playground -->
+          <article class="project-card" data-category="ai">
+            <div class="project-thumb">
+              <svg viewBox="0 0 480 270" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <rect width="480" height="270" fill="#110a20" />
+                <rect x="24" y="32" width="98" height="206" rx="8" fill="#1b1033" stroke="#5b3b8c" />
+                <rect x="136" y="32" width="218" height="206" rx="8" fill="#1b1033" stroke="#c770f0" stroke-opacity="0.65" />
+                <rect x="368" y="32" width="88" height="206" rx="8" fill="#1b1033" stroke="#5b3b8c" />
+                <circle cx="42" cy="52" r="4" fill="#c770f0" />
+                <rect x="54" y="48" width="52" height="8" rx="3" fill="#442d6e" />
+                <rect x="36" y="74" width="74" height="10" rx="3" fill="rgba(199,112,240,0.34)" />
+                <rect x="36" y="96" width="60" height="8" rx="3" fill="#2e1d52" />
+                <rect x="154" y="54" width="122" height="9" rx="3" fill="#f5f3ff" opacity="0.88" />
+                <rect x="154" y="74" width="176" height="7" rx="3" fill="#5e438c" />
+                <rect x="154" y="88" width="152" height="7" rx="3" fill="#5e438c" />
+                <rect x="154" y="116" width="180" height="68" rx="6" fill="#241545" stroke="rgba(199,112,240,0.55)" />
+                <rect x="168" y="136" width="90" height="7" rx="3" fill="#c770f0" />
+                <rect x="168" y="152" width="146" height="6" rx="3" fill="#a78bfa" opacity="0.65" />
+                <rect x="154" y="200" width="180" height="22" rx="5" fill="#241545" stroke="#5b3b8c" />
+                <rect x="382" y="60" width="60" height="5" rx="2" fill="#3a2561" />
+                <rect x="382" y="60" width="40" height="5" rx="2" fill="#c770f0" />
+                <circle cx="422" cy="62.5" r="5" fill="#f5f3ff" />
+                <rect x="382" y="98" width="60" height="5" rx="2" fill="#3a2561" />
+                <rect x="382" y="98" width="26" height="5" rx="2" fill="#a855f7" />
+                <circle cx="408" cy="100.5" r="5" fill="#f5f3ff" />
+              </svg>
+              <span class="thumb-badge">AI Tool</span>
+            </div>
+            <div class="project-body">
+              <h3 class="project-title">LLM Playground</h3>
+              <p class="project-desc">
+                Dark-mode three-column workbench for crafting prompts, tuning generation parameters, and inspecting AI model responses inside a clean browser interface.
+              </p>
+              <div class="project-tags">
+                <span>AI UX</span><span>Prompting</span><span>Web App</span>
+              </div>
+              <div class="project-actions">
+                <a href="projects/llm-playground.html" target="_blank" rel="noreferrer" class="btn btn-primary btn-sm">Open App</a>
+                <a href="projects/llm-playground.html" class="btn btn-outline btn-sm">Open Here</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- 6. Linear Regression Marks Predictor -->
+          <article class="project-card" data-category="ai">
+            <div class="project-thumb">
+              <svg viewBox="0 0 480 270" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <rect width="480" height="270" fill="#120922" />
+                <!-- Axes -->
+                <line x1="68" y1="220" x2="430" y2="220" stroke="#7c56b0" stroke-width="1.8" />
+                <line x1="68" y1="42" x2="68" y2="220" stroke="#7c56b0" stroke-width="1.8" />
+                <!-- Regression line -->
+                <line x1="74" y1="208" x2="412" y2="54" stroke="#c770f0" stroke-width="2.8" stroke-linecap="round" />
+                <!-- Data points -->
+                <circle cx="104" cy="196" r="6" fill="#60a5fa" />
+                <circle cx="146" cy="176" r="6" fill="#60a5fa" />
+                <circle cx="188" cy="160" r="6" fill="#60a5fa" />
+                <circle cx="232" cy="138" r="6" fill="#60a5fa" />
+                <circle cx="274" cy="120" r="6" fill="#60a5fa" />
+                <circle cx="316" cy="98" r="6" fill="#60a5fa" />
+                <circle cx="358" cy="80" r="6" fill="#60a5fa" />
+                <!-- Prediction point -->
+                <circle cx="394" cy="62" r="8" fill="#22c55e" stroke="#fff" stroke-width="2" />
+                <text x="86" y="42" fill="#e9d5ff" font-family="JetBrains Mono, monospace" font-size="11">y = m·x + b (OLS)</text>
+                <text x="358" y="242" fill="#a494c2" font-family="JetBrains Mono, monospace" font-size="10">Hours Studied</text>
+              </svg>
+              <span class="thumb-badge">ML Script</span>
+            </div>
+            <div class="project-body">
+              <h3 class="project-title">Linear Regression ML</h3>
+              <p class="project-desc">
+                From-scratch ordinary least squares linear regression model in Python predicting marks from study hours and plotting the fitted regression line using Matplotlib.
+              </p>
+              <div class="project-tags">
+                <span>Python</span><span>Matplotlib</span><span>ML Basics</span>
+              </div>
+              <div class="project-actions">
+                <a href="projects/marks_linear_regression.py" target="_blank" rel="noreferrer" class="btn btn-primary btn-sm">View Python</a>
+                <a href="projects/marks_linear_regression.py" download class="btn btn-outline btn-sm">Download .py</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== RESUME VIEW ==================== -->
+    <section class="page-view" id="view-resume" data-view="resume">
+      <div class="container resume-section">
+        <div class="resume-toolbar">
+          <a href="Rohan_BM_Resume.pdf" class="btn btn-primary" download>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 19h16"></path>
+            </svg>
+            Download CV (PDF)
+          </a>
+          <a href="resume.html" target="_blank" rel="noreferrer" class="btn btn-outline">
+            Open Full Resume ↗
+          </a>
+        </div>
+
+        <!-- Crisp White 1-Page Preview Card -->
+        <article class="cv-paper" aria-label="Resume preview for Rohan BM">
+          <header class="cv-header">
+            <div>
+              <h2>Rohan BM</h2>
+              <p class="cv-tagline">AI Enthusiast · Student at Newton School of Technology</p>
+            </div>
+            <div class="cv-contact">
+              <div>India</div>
+              <div><a href="mailto:rohanbm@example.com">rohanbm@example.com</a></div>
+              <div><a href="https://github.com/rohan-bm" target="_blank" rel="noreferrer">github.com/rohan-bm</a></div>
+              <div><a href="https://www.linkedin.com/" target="_blank" rel="noreferrer">linkedin.com/in/your-profile</a></div>
+            </div>
+          </header>
+
+          <div class="cv-block">
+            <h3>Summary</h3>
+            <p>
+              Passionate technology and AI enthusiast currently studying at <strong>Newton School of Technology</strong>. Deeply interested in learning Artificial Intelligence and Machine Learning while strengthening algorithmic thinking through <strong>competitive coding</strong>. Enjoys building playable HTML browser games, interactive 3D simulations, and lightweight developer tools.
+            </p>
+          </div>
+
+          <div class="cv-block">
+            <h3>Education</h3>
+            <div class="cv-row">
+              <strong>Newton School of Technology</strong>
+              <span class="cv-accent">Current Student</span>
+            </div>
+            <p class="cv-muted">Focus Areas: Computer Science, Data Structures &amp; Algorithms, Machine Learning Foundations, Web Development</p>
+          </div>
+
+          <div class="cv-block">
+            <h3>Selected Projects</h3>
+            <div class="cv-proj">
+              <div class="cv-row">
+                <a href="projects/sunbreak.html" target="_blank" rel="noreferrer"><strong>SUNBREAK — Solar Sanctuary Action</strong></a>
+                <span class="cv-accent">HTML5 Canvas · JS</span>
+              </div>
+              <p>Single-file atmospheric action game with smooth 60fps gameplay, custom FX, upgrade progression, and responsive HUD.</p>
+            </div>
+            <div class="cv-proj">
+              <div class="cv-row">
+                <a href="projects/battle-royale-3d.html" target="_blank" rel="noreferrer"><strong>BATTLEGROUNDS 3D: Tactical Royale</strong></a>
+                <span class="cv-accent">3D / WebGL · JS</span>
+              </div>
+              <p>Browser-native 3D tactical royale with 7 weapons, difficulty scaling, shrinking blue zones, vehicles, and map waypoints.</p>
+            </div>
+            <div class="cv-proj">
+              <div class="cv-row">
+                <a href="projects/battle-royale.html" target="_blank" rel="noreferrer"><strong>BATTLEGROUNDS: Tactical Royale (2D)</strong></a>
+                <span class="cv-accent">HTML5 Canvas · JS</span>
+              </div>
+              <p>Top-down battle royale featuring 7 weapons, tiered loot &amp; armor, compass bar, and shrinking zone mechanics.</p>
+            </div>
+            <div class="cv-proj">
+              <div class="cv-row">
+                <a href="projects/tendon-robotic-hand-3d.html" target="_blank" rel="noreferrer"><strong>Tendon-Driven Robotic Hand — 3D Simulator</strong></a>
+                <span class="cv-accent">Interactive 3D · JS</span>
+              </div>
+              <p>3D articulated robotic hand simulator paired with CAD engineering blueprints for joints, DOF, and tendon routing.</p>
+            </div>
+            <div class="cv-proj">
+              <div class="cv-row">
+                <a href="projects/llm-playground.html" target="_blank" rel="noreferrer"><strong>LLM Playground</strong></a>
+                <span class="cv-accent">HTML · CSS · AI UX</span>
+              </div>
+              <p>Three-column dark-mode workbench for experimenting with prompts, parameters, and LLM responses.</p>
+            </div>
+            <div class="cv-proj">
+              <div class="cv-row">
+                <a href="projects/marks_linear_regression.py" target="_blank" rel="noreferrer"><strong>Marks Predictor — Linear Regression</strong></a>
+                <span class="cv-accent">Python · Matplotlib</span>
+              </div>
+              <p>From-scratch ordinary least squares regression predicting marks from study hours with scatter/fit visualization.</p>
+            </div>
+          </div>
+
+          <div class="cv-block">
+            <h3>Technical Skills</h3>
+            <div class="cv-skills">
+              <strong>Languages</strong><span>Python, C++, JavaScript, HTML5, CSS3</span>
+              <strong>AI / ML &amp; CS</strong><span>Machine Learning Foundations, Linear Regression, LLM Prompting, DSA</span>
+              <strong>Web &amp; Games</strong><span>HTML5 Canvas, Interactive 3D / WebGL, Game Loops, Responsive UI</span>
+              <strong>Tools</strong><span>Git, VS Code, Chrome DevTools, Vercel, macOS</span>
+            </div>
+          </div>
+
+          <div class="cv-block">
+            <h3>Hobbies &amp; Interests</h3>
+            <ul class="cv-list">
+              <li><strong>Competitive Coding:</strong> Regular algorithmic problem solving and time/space optimization.</li>
+              <li><strong>AI &amp; Machine Learning:</strong> Learning core ML concepts, Python models, and practical AI tooling.</li>
+              <li><strong>Creative Game Building:</strong> Crafting self-contained HTML games and 3D engineering demos.</li>
+            </ul>
+          </div>
+        </article>
+
+        <div class="resume-toolbar">
+          <a href="Rohan_BM_Resume.pdf" class="btn btn-primary" download>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 19h16"></path>
+            </svg>
+            Download CV (PDF)
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 3-Column Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-left">Designed and Developed by <strong>Rohan BM</strong></div>
+      <div class="footer-center">Copyright © <span id="year">2026</span> RBM</div>
+      <div class="footer-right">
+        <a href="https://github.com/rohan-bm" target="_blank" rel="noreferrer noopener" aria-label="GitHub">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+            <path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.18-3.37-1.18-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.89 1.52 2.34 1.08 2.91.83.09-.65.35-1.08.63-1.33-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"></path>
+          </svg>
+        </a>
+        <a href="https://www.linkedin.com/" target="_blank" rel="noreferrer noopener" aria-label="LinkedIn">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true">
+            <path d="M6.94 8.5H3.56V19.5H6.94V8.5ZM5.25 3.5a1.97 1.97 0 1 0 0 3.94 1.97 1.97 0 0 0 0-3.94ZM20.44 13.02c0-3.2-1.71-4.69-3.99-4.69a3.44 3.44 0 0 0-3.12 1.72V8.5H10c.04.96 0 11 0 11h3.33v-6.14c0-.33.02-.66.12-.89a1.81 1.81 0 0 1 1.7-1.22c1.2 0 1.68.92 1.68 2.26v5.99h3.33v-6.48h.28Z"></path>
+          </svg>
+        </a>
+        <a href="mailto:rohanbm@example.com" aria-label="Email">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+            <path d="M3 7l9 6 9-6"></path>
+          </svg>
+        </a>
+        <a href="Rohan_BM_Resume.pdf" download aria-label="Download Resume PDF">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 19h16"></path>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

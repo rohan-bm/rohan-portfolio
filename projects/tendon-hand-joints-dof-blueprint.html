@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Joints, Degrees of Freedom &amp; Tendon Attachment Blueprint — TRH-3D-002</title>
+  <style>
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-sheet: #ffffff;
+      --grid-minor: rgba(15, 23, 42, 0.04);
+      --grid-major: rgba(15, 23, 42, 0.095);
+      --ink: #0f172a;
+      --ink-soft: #475569;
+      --dim: #0369a1;
+      --flexor: #d97706;
+      --extensor: #0284c7;
+      --servo: #15803d;
+      --joint: #dc2626;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; min-height: 100%;
+      background: var(--bg-page); color: var(--ink); font-family: var(--sans);
+    }
+
+    .toolbar {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(8px);
+      border-bottom: 1px solid #cbd5e1;
+      padding: 10px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .tb-title { display: flex; align-items: center; gap: 10px; }
+    .tb-badge {
+      font-family: var(--mono); font-size: 11px; font-weight: 800;
+      padding: 4px 9px; border-radius: 5px;
+      background: #e0f2fe; border: 1px solid #0284c7; color: #0369a1;
+    }
+    .tb-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .tb-btn {
+      font-family: var(--mono); font-size: 11px; font-weight: 700;
+      padding: 6px 11px; border-radius: 6px; cursor: pointer;
+      background: #f8fafc; border: 1px solid #94a3b8; color: #0f172a;
+    }
+    .tb-btn:hover { border-color: #d97706; background: #fffbeb; }
+    .flex-ctrl {
+      display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 11px; font-weight: 700;
+      padding: 4px 10px; border-radius: 6px; border: 1px solid #cbd5e1; background: #f8fafc;
+    }
+    .flex-ctrl input { width: 110px; accent-color: #d97706; cursor: pointer; }
+
+    .sheet-wrap { padding: 18px; display: flex; justify-content: center; }
+    .blueprint-sheet {
+      width: 100%; max-width: 1460px;
+      background-color: var(--bg-sheet);
+      background-image:
+        linear-gradient(var(--grid-major) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+        linear-gradient(var(--grid-minor) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px);
+      background-size: 80px 80px, 80px 80px, 16px 16px, 16px 16px;
+      border: 2px solid #0f172a;
+      box-shadow: 0 18px 50px rgba(15, 23, 42, 0.14);
+      padding: 10px;
+    }
+
+    svg#bpSvg { width: 100%; height: auto; display: block; }
+
+    @media print {
+      .toolbar { display: none !important; }
+      .sheet-wrap { padding: 0; }
+      .blueprint-sheet { border: 1.5px solid #000; box-shadow: none; max-width: none; }
+      @page { size: landscape; margin: 5mm; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div class="tb-title">
+      <span class="tb-badge">DWG NO: TRH-3D-002</span>
+      <strong style="font-size:13px;">KINEMATICS, JOINT TYPES, DEGREES OF FREEDOM &amp; TENDON ATTACHMENT</strong>
+    </div>
+    <div class="tb-controls">
+      <div class="flex-ctrl">
+        <span>PULL FLEXOR TENDON:</span>
+        <input type="range" id="tendonPullSlider" min="0" max="100" value="35" />
+        <span id="tendonPullVal">35%</span>
+      </div>
+      <button class="tb-btn" id="btnExportSvg">Export SVG</button>
+      <button class="tb-btn" id="btnPrint">Print / Save PDF</button>
+    </div>
+  </div>
+
+  <div class="sheet-wrap">
+    <div class="blueprint-sheet">
+      <svg id="bpSvg" viewBox="0 0 1600 1080" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arrBlue" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0,0 8,3 0,6" fill="#0369a1" />
+          </marker>
+          <marker id="arrBlueStart" markerWidth="8" markerHeight="6" refX="1" refY="3" orient="auto">
+            <polygon points="8,0 0,3 8,6" fill="#0369a1" />
+          </marker>
+          <marker id="arrAmber" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0,0 8,3 0,6" fill="#d97706" />
+          </marker>
+          <marker id="arrCyan" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0,0 8,3 0,6" fill="#0284c7" />
+          </marker>
+          <marker id="arrRed" markerWidth="7" markerHeight="6" refX="6" refY="3" orient="auto">
+            <polygon points="0,0 7,3 0,6" fill="#dc2626" />
+          </marker>
+          <pattern id="hatch" width="8" height="8" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+            <line x1="0" y1="0" x2="0" y2="8" stroke="#94a3b8" stroke-width="1" />
+          </pattern>
+        </defs>
+
+        <!-- Sheet Frame -->
+        <rect x="8" y="8" width="1584" height="1064" fill="none" stroke="#0f172a" stroke-width="2.4" />
+        <rect x="24" y="24" width="1552" height="1032" fill="none" stroke="#0f172a" stroke-width="1.2" />
+
+        <!-- Layout Panel Dividers -->
+        <line x1="560" y1="24" x2="560" y2="1056" stroke="#94a3b8" stroke-width="1.2" />
+        <line x1="1095" y1="24" x2="1095" y2="795" stroke="#94a3b8" stroke-width="1.2" />
+        <line x1="560" y1="455" x2="1095" y2="455" stroke="#94a3b8" stroke-width="1.2" />
+        <line x1="560" y1="795" x2="1576" y2="795" stroke="#94a3b8" stroke-width="1.2" />
+
+        <!-- =================================================================== -->
+        <!-- PANEL 1 (LEFT): FULL HAND KINEMATIC TREE & DOF MAP                  -->
+        <!-- =================================================================== -->
+        <g id="panel1">
+          <text x="42" y="54" font-family="monospace" font-size="15" font-weight="bold" fill="#0f172a">1. KINEMATIC TREE &amp; DEGREES OF FREEDOM (19 AXES)</text>
+          <text x="42" y="73" font-family="monospace" font-size="10.5" fill="#0369a1">UNDERACTUATED ARCHITECTURE: 19 MECHANICAL JOINT AXES • 5 TENDON SERVOS</text>
+
+          <!-- Summary Pill Boxes -->
+          <g transform="translate(42, 88)" font-family="monospace" font-size="10.5">
+            <rect x="0" y="0" width="155" height="44" rx="5" fill="#fef3c7" stroke="#d97706" stroke-width="1.3" />
+            <text x="77" y="18" text-anchor="middle" font-weight="bold" fill="#92400e">15x PIN HINGE</text>
+            <text x="77" y="34" text-anchor="middle" fill="#b45309">1-DOF EACH (MCP/PIP/DIP)</text>
+
+            <rect x="168" y="0" width="155" height="44" rx="5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.3" />
+            <text x="245" y="18" text-anchor="middle" font-weight="bold" fill="#075985">1x SADDLE (CMC)</text>
+            <text x="245" y="34" text-anchor="middle" fill="#0369a1">2-DOF THUMB BASE</text>
+
+            <rect x="336" y="0" width="160" height="44" rx="5" fill="#dcfce7" stroke="#15803d" stroke-width="1.3" />
+            <text x="416" y="18" text-anchor="middle" font-weight="bold" fill="#166534">1x WRIST GIMBAL</text>
+            <text x="416" y="34" text-anchor="middle" fill="#15803d">2-DOF PITCH &amp; ROLL</text>
+          </g>
+
+          <!-- Kinematic Hand Diagram (Built cleanly via JS) -->
+          <g id="kinematicHandG"></g>
+
+          <!-- Bottom DOF Tally Table inside Panel 1 -->
+          <g transform="translate(42, 895)" font-family="monospace" font-size="10.5">
+            <rect x="0" y="0" width="496" height="142" fill="#f8fafc" stroke="#0f172a" stroke-width="1.3" />
+            <line x1="0" y1="24" x2="496" y2="24" stroke="#0f172a" stroke-width="1.1" />
+            <text x="10" y="16" font-weight="bold" fill="#0369a1">SUBSYSTEM</text>
+            <text x="155" y="16" font-weight="bold" fill="#0369a1">JOINT TYPE</text>
+            <text x="315" y="16" font-weight="bold" fill="#0369a1">DOF</text>
+            <text x="380" y="16" font-weight="bold" fill="#0369a1">ACTUATION</text>
+
+            <text x="10" y="44">4 Fingers (×4)</text><text x="155" y="44">MCP + PIP + DIP Pin</text><text x="315" y="44" font-weight="bold">12 DOF</text><text x="380" y="44">4 Flexor Tendons</text>
+            <text x="10" y="65">Thumb Base (CMC)</text><text x="155" y="65">2-Axis Saddle</text><text x="315" y="65" font-weight="bold">2 DOF</text><text x="380" y="65">Yaw + Roll Opp.</text>
+            <text x="10" y="86">Thumb Links</text><text x="155" y="86">MCP + PIP + DIP Pin</text><text x="315" y="86" font-weight="bold">3 DOF</text><text x="380" y="86">1 Flexor Tendon</text>
+            <text x="10" y="107">Wrist Joint</text><text x="155" y="107">Universal Gimbal</text><text x="315" y="107" font-weight="bold">2 DOF</text><text x="380" y="107">Pitch ±45° / Roll ±35°</text>
+            <line x1="0" y1="117" x2="496" y2="117" stroke="#94a3b8" stroke-width="1" />
+            <text x="10" y="133" font-weight="bold" fill="#dc2626">TOTAL HAND</text><text x="155" y="133" font-weight="bold">17 Joints</text><text x="315" y="133" font-weight="bold" fill="#dc2626">19 DOF</text><text x="380" y="133" font-weight="bold" fill="#15803d">Underactuated (5+3)</text>
+          </g>
+        </g>
+
+        <!-- =================================================================== -->
+        <!-- PANEL 2 (TOP CENTER): 3 TYPES OF JOINTS EXPLAINED                   -->
+        <!-- =================================================================== -->
+        <g id="panel2">
+          <text x="580" y="54" font-family="monospace" font-size="15" font-weight="bold" fill="#0f172a">2. TYPES OF JOINTS &amp; AXIS GEOMETRY</text>
+          <text x="580" y="73" font-family="monospace" font-size="10.5" fill="#0369a1">THREE MECHANICAL JOINT CLASSES USED IN THE ROBOTIC HAND</text>
+
+          <!-- JOINT A: 1-DOF REVOLUTE PIN HINGE -->
+          <g transform="translate(580, 92)">
+            <rect x="0" y="0" width="158" height="340" rx="8" fill="#ffffff" stroke="#0f172a" stroke-width="1.4" />
+            <rect x="0" y="0" width="158" height="34" rx="8" fill="#fef3c7" />
+            <line x1="0" y1="34" x2="158" y2="34" stroke="#d97706" stroke-width="1.2" />
+            <text x="79" y="21" text-anchor="middle" font-family="monospace" font-size="11" font-weight="bold" fill="#92400e">A. PIN HINGE (1-DOF)</text>
+
+            <!-- Hinge Fork & Pin Diagram -->
+            <rect x="52" y="148" width="54" height="72" rx="4" fill="url(#hatch)" stroke="#0f172a" stroke-width="1.5" />
+            <!-- Rotated upper link -->
+            <g transform="translate(79, 148) rotate(28)">
+              <rect x="-20" y="-76" width="40" height="76" rx="4" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5" />
+              <line x1="0" y1="0" x2="0" y2="-88" stroke="#0369a1" stroke-width="1" stroke-dasharray="6,3" />
+            </g>
+            <!-- Hinge Pin -->
+            <circle cx="79" cy="148" r="14" fill="#ffffff" stroke="#0f172a" stroke-width="1.8" />
+            <circle cx="79" cy="148" r="5" fill="#dc2626" />
+            <!-- Axis X line -->
+            <line x1="25" y1="148" x2="134" y2="148" stroke="#dc2626" stroke-width="1.4" stroke-dasharray="6,3" />
+            <!-- Rotation Arc -->
+            <path d="M 79 80 A 68 68 0 0 1 112 90" fill="none" stroke="#dc2626" stroke-width="1.8" marker-end="url(#arrRed)" />
+            <text x="115" y="84" font-family="monospace" font-size="11" font-weight="bold" fill="#dc2626">θx</text>
+
+            <g font-family="sans-serif" font-size="10.5" fill="#334155">
+              <text x="12" y="246" font-weight="bold" fill="#0f172a">• Where: MCP, PIP, DIP</text>
+              <text x="12" y="264">• Motion: Pure curl (1 axis)</text>
+              <text x="12" y="282">• Range: 0° to 95°</text>
+              <text x="12" y="300">• Hardware: Steel pin +</text>
+              <text x="20" y="315">clevis fork + hard stop</text>
+            </g>
+          </g>
+
+          <!-- JOINT B: 2-DOF SADDLE JOINT (THUMB CMC) -->
+          <g transform="translate(752, 92)">
+            <rect x="0" y="0" width="158" height="340" rx="8" fill="#ffffff" stroke="#0f172a" stroke-width="1.4" />
+            <rect x="0" y="0" width="158" height="34" rx="8" fill="#e0f2fe" />
+            <line x1="0" y1="34" x2="158" y2="34" stroke="#0284c7" stroke-width="1.2" />
+            <text x="79" y="21" text-anchor="middle" font-family="monospace" font-size="11" font-weight="bold" fill="#075985">B. SADDLE (2-DOF)</text>
+
+            <!-- 2-Axis Saddle Schematic -->
+            <path d="M 35 160 Q 79 130 123 160 L 123 195 Q 79 165 35 195 Z" fill="url(#hatch)" stroke="#0f172a" stroke-width="1.5" />
+            <path d="M 55 82 L 103 82 L 96 144 Q 79 156 62 144 Z" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5" />
+            <circle cx="79" cy="148" r="6" fill="#dc2626" />
+            <!-- Axis 1: Yaw (Opposition) -->
+            <path d="M 42 106 Q 79 92 116 106" fill="none" stroke="#0284c7" stroke-width="1.8" marker-end="url(#arrCyan)" />
+            <text x="118" y="108" font-family="monospace" font-size="10" font-weight="bold" fill="#0284c7">YAW</text>
+            <!-- Axis 2: Roll (Abduction) -->
+            <path d="M 79 64 A 34 34 0 0 1 110 82" fill="none" stroke="#dc2626" stroke-width="1.8" marker-end="url(#arrRed)" />
+            <text x="108" y="72" font-family="monospace" font-size="10" font-weight="bold" fill="#dc2626">ROLL</text>
+
+            <g font-family="sans-serif" font-size="10.5" fill="#334155">
+              <text x="12" y="246" font-weight="bold" fill="#0f172a">• Where: Thumb CMC Base</text>
+              <text x="12" y="264">• Axis 1: Opposition (Yaw)</text>
+              <text x="12" y="282">• Axis 2: Splay (Roll)</text>
+              <text x="12" y="300">• Purpose: Swings thumb</text>
+              <text x="20" y="315">across palm to pinch</text>
+            </g>
+          </g>
+
+          <!-- JOINT C: 2-DOF UNIVERSAL WRIST GIMBAL -->
+          <g transform="translate(924, 92)">
+            <rect x="0" y="0" width="154" height="340" rx="8" fill="#ffffff" stroke="#0f172a" stroke-width="1.4" />
+            <rect x="0" y="0" width="154" height="34" rx="8" fill="#dcfce7" />
+            <line x1="0" y1="34" x2="154" y2="34" stroke="#15803d" stroke-width="1.2" />
+            <text x="77" y="21" text-anchor="middle" font-family="monospace" font-size="11" font-weight="bold" fill="#166534">C. GIMBAL (2-DOF)</text>
+
+            <!-- Universal Cross Spider Joint -->
+            <rect x="52" y="176" width="50" height="44" rx="4" fill="url(#hatch)" stroke="#0f172a" stroke-width="1.5" />
+            <rect x="52" y="74" width="50" height="44" rx="4" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5" />
+            <circle cx="77" cy="147" r="24" fill="#ffffff" stroke="#0f172a" stroke-width="1.6" />
+            <line x1="46" y1="147" x2="108" y2="147" stroke="#dc2626" stroke-width="2" />
+            <line x1="77" y1="116" x2="77" y2="178" stroke="#15803d" stroke-width="2" />
+            <circle cx="77" cy="147" r="5" fill="#0f172a" />
+
+            <text x="112" y="150" font-family="monospace" font-size="9.5" font-weight="bold" fill="#dc2626">PITCH</text>
+            <text x="84" y="128" font-family="monospace" font-size="9.5" font-weight="bold" fill="#15803d">ROLL</text>
+
+            <g font-family="sans-serif" font-size="10.5" fill="#334155">
+              <text x="12" y="246" font-weight="bold" fill="#0f172a">• Where: Wrist Joint</text>
+              <text x="12" y="264">• Pitch: ±45° Flex / Ext</text>
+              <text x="12" y="282">• Roll: ±35° Side Tilt</text>
+              <text x="12" y="300">• Note: Tendons pass</text>
+              <text x="20" y="315">through center guides</text>
+            </g>
+          </g>
+        </g>
+
+        <!-- =================================================================== -->
+        <!-- PANEL 3 (BOTTOM CENTER): HOW TENDONS HOLD ONTO & PULL THE FINGERS   -->
+        <!-- =================================================================== -->
+        <g id="panel3">
+          <text x="580" y="484" font-family="monospace" font-size="15" font-weight="bold" fill="#0f172a">3. HOW TENDONS HOLD ONTO &amp; CURL THE FINGERS (INTERACTIVE)</text>
+          <text x="580" y="503" font-family="monospace" font-size="10.5" fill="#0369a1">4-STAGE ATTACHMENT: SERVO SPOOL → WRIST PULLEY → PHALANX EYELETS → DISTAL FERRULE</text>
+
+          <!-- Interactive Lateral Finger + Tendon Attachment Diagram -->
+          <g id="tendonHoldDynamic"></g>
+        </g>
+
+        <!-- =================================================================== -->
+        <!-- PANEL 4 (RIGHT TOP): ENLARGED ANCHOR & ANTI-BOWSTRING DETAILS       -->
+        <!-- =================================================================== -->
+        <g id="panel4">
+          <text x="1115" y="54" font-family="monospace" font-size="15" font-weight="bold" fill="#0f172a">4. TENDON ANCHOR DETAILS</text>
+          <text x="1115" y="73" font-family="monospace" font-size="10.5" fill="#0369a1">HOW THE CABLE STAYS ATTACHED UNDER 36N LOAD</text>
+
+          <!-- DETAIL 1: DISTAL FERRULE POCKET -->
+          <g transform="translate(1115, 92)">
+            <rect x="0" y="0" width="442" height="190" rx="8" fill="#ffffff" stroke="#0f172a" stroke-width="1.4" />
+            <text x="14" y="22" font-family="monospace" font-size="11.5" font-weight="bold" fill="#d97706">DETAIL A: FINGERTIP FERRULE ANCHOR (TERMINATION)</text>
+
+            <!-- Distal Phalanx Cross Section -->
+            <path d="M 40 72 L 220 72 A 34 34 0 0 1 220 140 L 40 140 Z" fill="url(#hatch)" stroke="#0f172a" stroke-width="1.7" />
+            <!-- Blind Anchor Bore Pocket -->
+            <rect x="138" y="106" width="42" height="22" rx="3" fill="#ffffff" stroke="#0f172a" stroke-width="1.4" />
+            <!-- Crimped Brass Ferrule + Tendon Entering -->
+            <rect x="150" y="110" width="22" height="14" rx="2" fill="#f59e0b" stroke="#92400e" stroke-width="1.4" />
+            <path d="M 22 152 L 122 152 L 150 117" fill="none" stroke="#d97706" stroke-width="3.2" stroke-dasharray="8,3" />
+            <circle cx="122" cy="148" r="6" fill="#ffffff" stroke="#d97706" stroke-width="2" />
+
+            <g font-family="monospace" font-size="9.5" fill="#334155">
+              <polyline points="161,110 185,54 252,54" fill="none" stroke="#0369a1" stroke-width="1" />
+              <text x="256" y="57" font-weight="bold" fill="#0f172a">CRIMPED STEEL FERRULE</text>
+              <text x="256" y="72">Seated inside blind bone pocket;</text>
+              <text x="256" y="86">cannot pull back through hole.</text>
+
+              <text x="256" y="114" font-weight="bold" fill="#d97706">PULL FORCE F (2–36 N)</text>
+              <text x="256" y="128">Pulling tip pulls DIP → PIP → MCP</text>
+              <text x="256" y="142">in a natural sequential curl.</text>
+            </g>
+          </g>
+
+          <!-- DETAIL 2: PHALANX PULLEY EYELET (BOWSTRING PREVENTION) -->
+          <g transform="translate(1115, 298)">
+            <rect x="0" y="0" width="442" height="218" rx="8" fill="#ffffff" stroke="#0f172a" stroke-width="1.4" />
+            <text x="14" y="22" font-family="monospace" font-size="11.5" font-weight="bold" fill="#0369a1">DETAIL B: WHY PULLEY EYELETS PREVENT BOWSTRINGING</text>
+
+            <!-- Bad (No Eyelets) vs Good (With Eyelets) -->
+            <g transform="translate(22, 42)">
+              <text x="0" y="12" font-family="monospace" font-size="10" font-weight="bold" fill="#dc2626">WITHOUT EYELETS (BOWSTRINGING)</text>
+              <line x1="15" y1="65" x2="85" y2="36" stroke="#0f172a" stroke-width="10" stroke-linecap="round" />
+              <line x1="85" y1="36" x2="155" y2="65" stroke="#0f172a" stroke-width="10" stroke-linecap="round" />
+              <line x1="15" y1="74" x2="155" y2="74" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="5,3" />
+              <text x="40" y="92" font-family="sans-serif" font-size="10" fill="#dc2626">Cable pulls away from bone!</text>
+            </g>
+
+            <g transform="translate(222, 42)">
+              <text x="0" y="12" font-family="monospace" font-size="10" font-weight="bold" fill="#15803d">WITH PTFE RINGS (OUR DESIGN)</text>
+              <line x1="15" y1="65" x2="85" y2="36" stroke="#0f172a" stroke-width="10" stroke-linecap="round" />
+              <line x1="85" y1="36" x2="155" y2="65" stroke="#0f172a" stroke-width="10" stroke-linecap="round" />
+              <polyline points="15,72 52,58 85,44 118,58 155,72" fill="none" stroke="#d97706" stroke-width="2.8" />
+              <circle cx="52" cy="58" r="4.5" fill="#ffffff" stroke="#d97706" stroke-width="1.8" />
+              <circle cx="118" cy="58" r="4.5" fill="#ffffff" stroke="#d97706" stroke-width="1.8" />
+              <text x="15" y="92" font-family="sans-serif" font-size="10" fill="#15803d">Guides lock moment arm r ≈ 6.2mm</text>
+            </g>
+
+            <!-- Torque Equation Box -->
+            <rect x="18" y="152" width="406" height="50" rx="5" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.1" />
+            <text x="30" y="173" font-family="monospace" font-size="11" font-weight="bold" fill="#0f172a">JOINT TORQUE:  τ = F_tendon × r_moment_arm</text>
+            <text x="30" y="191" font-family="sans-serif" font-size="10.5" fill="#475569">Pulley rings keep offset r constant (~5.5–6.5 mm) so grip force stays predictable.</text>
+          </g>
+
+          <!-- DETAIL 3: KEY ENGINEERING TERMS GLOSSARY -->
+          <g transform="translate(1115, 532)">
+            <rect x="0" y="0" width="442" height="248" rx="8" fill="#ffffff" stroke="#0f172a" stroke-width="1.4" />
+            <text x="14" y="22" font-family="monospace" font-size="11.5" font-weight="bold" fill="#0f172a">5. KEY ROBOTICS &amp; ANATOMICAL TERMS</text>
+            <line x1="0" y1="32" x2="442" y2="32" stroke="#cbd5e1" stroke-width="1" />
+
+            <g font-family="sans-serif" font-size="10.5" fill="#334155">
+              <text x="14" y="52"><tspan font-weight="bold" fill="#0369a1">DOF (Degree of Freedom):</tspan> Number of independent axes a joint can move.</text>
+              <text x="14" y="74"><tspan font-weight="bold" fill="#0369a1">Underactuation:</tspan> More joint DOFs (19) than motors (5+3); 1 cable curls 3 joints.</text>
+              <text x="14" y="96"><tspan font-weight="bold" fill="#0369a1">MCP / PIP / DIP:</tspan> Base knuckle, middle joint, and fingertip joint of each finger.</text>
+              <text x="14" y="118"><tspan font-weight="bold" fill="#0369a1">CMC (Carpometacarpal):</tspan> 2-DOF saddle joint at thumb base enabling opposition.</text>
+              <text x="14" y="140"><tspan font-weight="bold" fill="#d97706">Flexor vs. Extensor:</tspan> Palmar cable curls finger inward; dorsal cable pulls it open.</text>
+              <text x="14" y="162"><tspan font-weight="bold" fill="#d97706">Tendon Excursion:</tspan> Cable length pulled by servo spool (0–38.5 mm travel).</text>
+              <text x="14" y="184"><tspan font-weight="bold" fill="#15803d">Bowstringing:</tspan> Tendon lifting off bone during curl — stopped by pulley eyelets.</text>
+              <text x="14" y="206"><tspan font-weight="bold" fill="#15803d">Opposition:</tspan> Thumb rotating across the palm to meet Index/Middle tips for pinch.</text>
+              <text x="14" y="228"><tspan font-weight="bold" fill="#0f172a">Moment Arm (r):</tspan> Perpendicular distance from joint pin to tendon cable line.</text>
+            </g>
+          </g>
+        </g>
+
+        <!-- =================================================================== -->
+        <!-- BOTTOM TITLE BLOCK & LEGEND (WHITE CAD STYLE)                       -->
+        <!-- =================================================================== -->
+        <g transform="translate(580, 812)" font-family="monospace">
+          <text x="0" y="18" font-size="13" font-weight="bold" fill="#0f172a">COUPLED TENDON TRANSMISSION SUMMARY</text>
+          <g font-size="10.5" fill="#334155">
+            <text x="0" y="42">1. SERVO SPOOL (Ø9.6 mm): Rotates 0 → 2.8 rad, winding 38.5 mm of UHMWPE cable.</text>
+            <text x="0" y="62">2. CARPAL &amp; PALM GUIDES: PTFE torus rings redirect cable smoothly across the wrist gimbal.</text>
+            <text x="0" y="82">3. PHALANX EYELETS: Mounted on palmar (+Z) face of Proximal &amp; Middle links to hold cable path.</text>
+            <text x="0" y="102">4. DISTAL TERMINATION: Ferrule anchor at 68% of distal link converts cable pull into joint torque.</text>
+            <text x="0" y="122">5. DORSAL EXTENSOR: Cyan cable along -Z returns finger to 0° extension when flexor releases.</text>
+          </g>
+
+          <!-- Legend -->
+          <rect x="0" y="144" width="490" height="76" fill="#f8fafc" stroke="#0f172a" stroke-width="1.2" />
+          <line x1="16" y1="166" x2="72" y2="166" stroke="#d97706" stroke-width="3" stroke-dasharray="10,4" />
+          <text x="84" y="170" font-size="10.5" font-weight="bold" fill="#0f172a">FLEXOR TENDON (PALMAR / ACTIVE PULL)</text>
+          <line x1="16" y1="188" x2="72" y2="188" stroke="#0284c7" stroke-width="2.2" stroke-dasharray="5,4" />
+          <text x="84" y="192" font-size="10.5" font-weight="bold" fill="#0f172a">EXTENSOR CABLE (DORSAL / RETURN BIAS)</text>
+          <circle cx="44" cy="208" r="5" fill="#dc2626" />
+          <text x="84" y="212" font-size="10.5" font-weight="bold" fill="#0f172a">ROTATIONAL JOINT AXIS (1-DOF OR 2-DOF)</text>
+        </g>
+
+        <g transform="translate(1105, 812)" font-family="monospace">
+          <rect x="0" y="0" width="452" height="224" fill="#ffffff" stroke="#0f172a" stroke-width="2" />
+          <line x1="0" y1="54" x2="452" y2="54" stroke="#0f172a" stroke-width="1.3" />
+          <line x1="0" y1="112" x2="452" y2="112" stroke="#0f172a" stroke-width="1.3" />
+          <line x1="0" y1="168" x2="452" y2="168" stroke="#0f172a" stroke-width="1.3" />
+          <line x1="230" y1="112" x2="230" y2="224" stroke="#0f172a" stroke-width="1.3" />
+          <line x1="345" y1="168" x2="345" y2="224" stroke="#0f172a" stroke-width="1.3" />
+
+          <text x="14" y="22" font-size="10" fill="#0369a1">ENGINEERING REFERENCE SHEET</text>
+          <text x="14" y="44" font-size="16" font-weight="bold" fill="#0f172a">JOINTS, DOF &amp; TENDON MECHANICS</text>
+
+          <text x="14" y="74" font-size="10" fill="#0369a1">ASSEMBLY</text>
+          <text x="14" y="96" font-size="13" font-weight="bold" fill="#0f172a">TENDON-DRIVEN ROBOTIC HAND (TRH-3D)</text>
+
+          <text x="14" y="132" font-size="10" fill="#0369a1">DRAWING NO.</text>
+          <text x="14" y="154" font-size="15" font-weight="bold" fill="#d97706">TRH-3D-002</text>
+
+          <text x="244" y="132" font-size="10" fill="#0369a1">TOTAL ACTUATORS / DOF</text>
+          <text x="244" y="154" font-size="14" font-weight="bold" fill="#0f172a">5 SERVOS • 19 AXES</text>
+
+          <text x="14" y="188" font-size="10" fill="#0369a1">BACKGROUND / THEME</text>
+          <text x="14" y="210" font-size="12" font-weight="bold" fill="#0f172a">WHITE CAD TECHNICAL</text>
+
+          <text x="244" y="188" font-size="10" fill="#0369a1">UNITS</text>
+          <text x="244" y="210" font-size="12" font-weight="bold" fill="#0f172a">MM / DEG</text>
+
+          <text x="358" y="188" font-size="10" fill="#0369a1">REV / DATE</text>
+          <text x="358" y="210" font-size="12" font-weight="bold" fill="#0f172a">A • 2026-12</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    "use strict";
+
+    const NS = "http://www.w3.org/2000/svg";
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const el = (tag, attrs = {}, parent = null) => {
+      const n = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+      if (parent) parent.appendChild(n);
+      return n;
+    };
+
+    // =========================================================================
+    // 1. PANEL 1: FULL HAND KINEMATIC TREE & LABELED JOINTS
+    // =========================================================================
+    const khG = document.getElementById("kinematicHandG");
+    const cx = 300, wristY = 665;
+
+    // Forearm & Wrist Gimbal
+    el("polygon", { points: `${cx - 56},${wristY + 12} ${cx + 56},${wristY + 12} ${cx + 72},${wristY + 190} ${cx - 72},${wristY + 190}`, fill: "url(#hatch)", stroke: "#0f172a", "stroke-width": 1.6 }, khG);
+    el("circle", { cx, cy: wristY, r: 22, fill: "#dcfce7", stroke: "#15803d", "stroke-width": 2.2 }, khG);
+    el("line", { x1: cx - 32, y1: wristY, x2: cx + 32, y2: wristY, stroke: "#dc2626", "stroke-width": 1.5, "stroke-dasharray": "5,3" }, khG);
+    el("text", { x: cx + 38, y: wristY + 4, "font-family": "monospace", "font-size": 10.5, "font-weight": "bold", fill: "#15803d" }, khG).textContent = "WRIST GIMBAL (2-DOF)";
+
+    // Palm outline
+    el("rect", { x: cx - 84, y: 405, width: 168, height: 235, rx: 14, fill: "#f8fafc", stroke: "#0f172a", "stroke-width": 1.8 }, khG);
+    // 5 Forearm Servo Blocks
+    [-46, -23, 0, 23, 46].forEach((sx, i) => {
+      const sy = wristY + 65 + (i % 2) * 45;
+      el("circle", { cx: cx + sx, cy: sy, r: 9.5, fill: "#ffffff", stroke: "#15803d", "stroke-width": 1.8 }, khG);
+      el("line", { x1: cx + sx, y1: sy - 9, x2: cx + sx * 0.75, y2: wristY, stroke: "#d97706", "stroke-width": 1.8, "stroke-dasharray": "5,3" }, khG);
+    });
+    el("text", { x: cx, y: wristY + 165, "text-anchor": "middle", "font-family": "monospace", "font-size": 10, "font-weight": "bold", fill: "#15803d" }, khG).textContent = "5x FOREARM SERVO SPOOLS";
+
+    const FINGERS_K = [
+      { name: "THUMB",  bx: cx - 96, by: 560, ang: -38, lens: [56, 46, 36], isThumb: true },
+      { name: "INDEX",  bx: cx - 64, by: 405, ang: 0,   lens: [68, 48, 36] },
+      { name: "MIDDLE", bx: cx - 22, by: 392, ang: 0,   lens: [76, 54, 40] },
+      { name: "RING",   bx: cx + 22, by: 402, ang: 0,   lens: [70, 50, 38] },
+      { name: "PINKY",  bx: cx + 64, by: 424, ang: 0,   lens: [56, 40, 32] }
+    ];
+
+    FINGERS_K.forEach((f) => {
+      const radAng = (f.ang * Math.PI) / 180;
+      let px = f.bx, py = f.by;
+      const tendonPts = [[cx + (f.isThumb ? -46 : (f.bx - cx) * 0.6), wristY], [f.bx, f.by]];
+
+      // Thumb CMC Saddle Joint highlight
+      if (f.isThumb) {
+        el("circle", { cx: px, cy: py, r: 15, fill: "#e0f2fe", stroke: "#0284c7", "stroke-width": 2 }, khG);
+        el("text", { x: px - 68, y: py + 24, "font-family": "monospace", "font-size": 10, "font-weight": "bold", fill: "#0284c7" }, khG).textContent = "CMC (2-DOF)";
+      }
+
+      const jointNames = ["MCP", "PIP", "DIP"];
+      f.lens.forEach((L, jIdx) => {
+        const nx = px + Math.sin(radAng) * L;
+        const ny = py - Math.cos(radAng) * L;
+
+        // Phalanx Bone Link
+        el("line", { x1: px, y1: py, x2: nx, y2: ny, stroke: "#0f172a", "stroke-width": 12 - jIdx * 1.5, "stroke-linecap": "round" }, khG);
+        el("line", { x1: px, y1: py, x2: nx, y2: ny, stroke: "#ffffff", "stroke-width": 8 - jIdx * 1.2, "stroke-linecap": "round" }, khG);
+
+        // Pin Hinge Joint Circle
+        el("circle", { cx: px, cy: py, r: 7.5 - jIdx * 0.8, fill: "#fef3c7", stroke: "#dc2626", "stroke-width": 1.8 }, khG);
+        el("circle", { cx: px, cy: py, r: 2.3, fill: "#dc2626" }, khG);
+
+        // Label Middle finger joints explicitly
+        if (f.name === "MIDDLE") {
+          el("line", { x1: px + 10, y1: py, x2: cx + 105, y2: py, stroke: "#dc2626", "stroke-width": 0.9, "stroke-dasharray": "3,2" }, khG);
+          el("text", { x: cx + 109, y: py + 3, "font-family": "monospace", "font-size": 9.5, "font-weight": "bold", fill: "#dc2626" }, khG).textContent = `${jointNames[jIdx]} (1-DOF)`;
+        }
+
+        // Tendon guide midpoint
+        const mx = (px + nx) * 0.5, my = (py + ny) * 0.5;
+        tendonPts.push([mx, my]);
+        px = nx; py = ny;
+      });
+
+      // Fingertip End Cap + Tendon Anchor Dot
+      el("circle", { cx: px, cy: py, r: 5.5, fill: "#0f172a" }, khG);
+      el("circle", { cx: px, cy: py, r: 3, fill: "#d97706" }, khG);
+      tendonPts.push([px, py]);
+      el("polyline", { points: tendonPts.map(p => p.map(v => v.toFixed(1)).join(",")).join(" "), fill: "none", stroke: "#d97706", "stroke-width": 2, "stroke-dasharray": "6,3" }, khG);
+
+      el("text", { x: px, y: py - 14, "text-anchor": "middle", "font-family": "monospace", "font-size": 10, "font-weight": "bold", fill: "#0f172a" }, khG).textContent = f.name;
+    });
+
+    // =========================================================================
+    // 2. PANEL 3: INTERACTIVE TENDON ATTACHMENT & CURL MECHANISM
+    // =========================================================================
+    const dynG = document.getElementById("tendonHoldDynamic");
+    const pullSlider = document.getElementById("tendonPullSlider");
+    const pullVal = document.getElementById("tendonPullVal");
+
+    function renderTendonMechanics(pct) {
+      dynG.innerHTML = "";
+      const t = pct / 100;
+
+      // Left side of Panel 3: Rotating Servo Spool + Wrist Pulley + Palm Tunnel
+      const spoolCx = 640, spoolCy = 710;
+      el("rect", { x: spoolCx - 42, y: spoolCy - 42, width: 84, height: 84, rx: 6, fill: "#f8fafc", stroke: "#0f172a", "stroke-width": 1.4 }, dynG);
+      el("circle", { cx: spoolCx, cy: spoolCy, r: 24, fill: "#dcfce7", stroke: "#15803d", "stroke-width": 2.2 }, dynG);
+      const spAng = -t * 2.8;
+      el("line", { x1: spoolCx, y1: spoolCy, x2: spoolCx + Math.cos(spAng) * 20, y2: spoolCy + Math.sin(spAng) * 20, stroke: "#0f172a", "stroke-width": 2.2 }, dynG);
+      el("text", { x: spoolCx, y: spoolCy + 56, "text-anchor": "middle", "font-family": "monospace", "font-size": 9.5, "font-weight": "bold", fill: "#15803d" }, dynG).textContent = `1. SERVO SPOOL (${(t * 38.5).toFixed(1)}mm)`;
+
+      // Wrist & Palm Anchor Frame
+      const mcpX = 765, mcpY = 660;
+      el("rect", { x: 695, y: 638, width: 70, height: 48, rx: 4, fill: "url(#hatch)", stroke: "#0f172a", "stroke-width": 1.5 }, dynG);
+      el("circle", { cx: 706, cy: 690, r: 6, fill: "#ffffff", stroke: "#0369a1", "stroke-width": 2 }, dynG);
+      el("text", { x: 706, y: 710, "text-anchor": "middle", "font-family": "monospace", "font-size": 9, fill: "#0369a1" }, dynG).textContent = "2. CARPAL GUIDE";
+
+      // 3-Link Finger Curling Up/Right -> Curled Downward toward Palmar side (+Z)
+      const lens = [88, 62, 46];
+      const maxRad = [1.35, 1.55, 1.20];
+      const a0 = clamp(t * 1.05, 0, 1) * maxRad[0];
+      const a1 = clamp((t - 0.05) * 1.08, 0, 1) * maxRad[1];
+      const a2 = clamp((t - 0.12) * 1.12, 0, 1) * maxRad[2];
+      const cum = [a0, a0 + a1, a0 + a1 + a2];
+
+      let cxp = mcpX, cyp = mcpY;
+      const flexChain = [[spoolCx, spoolCy - 24], [706, 690], [mcpX - 8, mcpY + 18]];
+      const extChain  = [[695, 642], [mcpX, mcpY - 17]];
+
+      lens.forEach((L, idx) => {
+        const ang = cum[idx];
+        // Extend horizontally (+X) when t=0, curl downward (+Y = palmar +Z) as ang increases
+        const nx = cxp + Math.cos(ang) * L;
+        const ny = cyp + Math.sin(ang) * L;
+        const nrmX = -Math.sin(ang), nrmY = Math.cos(ang); // +nrm points to palmar side!
+        const halfH = 12 - idx * 1.5;
+
+        const pts = [
+          [cxp - nrmX * halfH, cyp - nrmY * halfH],
+          [cxp + nrmX * halfH, cyp + nrmY * halfH],
+          [nx + nrmX * halfH, ny + nrmY * halfH],
+          [nx - nrmX * halfH, ny - nrmY * halfH]
+        ];
+        el("polygon", { points: pts.map(p => p.map(v => v.toFixed(1)).join(",")).join(" "), fill: "#f8fafc", stroke: "#0f172a", "stroke-width": 1.7 }, dynG);
+
+        // Joint Pin
+        el("circle", { cx: cxp, cy: cyp, r: halfH * 0.9, fill: "#ffffff", stroke: "#0f172a", "stroke-width": 1.6 }, dynG);
+        el("circle", { cx: cxp, cy: cyp, r: 3, fill: "#dc2626" }, dynG);
+
+        // Pulley Eyelets on Palmar & Dorsal faces
+        const midX = lerp(cxp, nx, idx === 2 ? 0.65 : 0.35);
+        const midY = lerp(cyp, ny, idx === 2 ? 0.65 : 0.35);
+        const fEyeX = midX + nrmX * (halfH + 6), fEyeY = midY + nrmY * (halfH + 6);
+        const eEyeX = midX - nrmX * (halfH + 5), eEyeY = midY - nrmY * (halfH + 5);
+
+        el("circle", { cx: fEyeX, cy: fEyeY, r: 4.5, fill: idx === 2 ? "#d97706" : "#ffffff", stroke: "#d97706", "stroke-width": 2 }, dynG);
+        el("circle", { cx: eEyeX, cy: eEyeY, r: 3.5, fill: idx === 2 ? "#0284c7" : "#ffffff", stroke: "#0284c7", "stroke-width": 1.6 }, dynG);
+
+        flexChain.push([fEyeX, fEyeY]);
+        extChain.push([eEyeX, eEyeY]);
+        cxp = nx; cyp = ny;
+      });
+
+      // Draw Flexor & Extensor Cables
+      el("polyline", { points: flexChain.map(p => p.map(v => v.toFixed(1)).join(",")).join(" "), fill: "none", stroke: "#d97706", "stroke-width": 3, "stroke-dasharray": "9,3" }, dynG);
+      el("polyline", { points: extChain.map(p => p.map(v => v.toFixed(1)).join(",")).join(" "), fill: "none", stroke: "#0284c7", "stroke-width": 2, "stroke-dasharray": "5,3" }, dynG);
+
+      // Pull arrow on Flexor Cable
+      el("line", { x1: 695, y1: 694, x2: 652, y2: 694, stroke: "#d97706", "stroke-width": 2.4, "marker-end": "url(#arrAmber)" }, dynG);
+      el("text", { x: 660, y: 625, "font-family": "monospace", "font-size": 9.5, "font-weight": "bold", fill: "#0284c7" }, dynG).textContent = "DORSAL EXTENSOR";
+      el("text", { x: 830, y: 545, "font-family": "monospace", "font-size": 10, "font-weight": "bold", fill: "#d97706" }, dynG).textContent = "3. PALMAR PULLEY EYELETS HOLD CABLE TO BONE";
+      el("text", { x: 830, y: 562, "font-family": "monospace", "font-size": 10, "font-weight": "bold", fill: "#0f172a" }, dynG).textContent =
+        `4. DISTAL FERRULE PULLS TIP  •  MCP ${Math.round(a0*180/Math.PI)}° | PIP ${Math.round(a1*180/Math.PI)}° | DIP ${Math.round(a2*180/Math.PI)}°`;
+    }
+
+    renderTendonMechanics(35);
+    pullSlider.addEventListener("input", (e) => {
+      pullVal.textContent = e.target.value + "%";
+      renderTendonMechanics(Number(e.target.value));
+    });
+
+    document.getElementById("btnPrint").addEventListener("click", () => window.print());
+
+    document.getElementById("btnExportSvg").addEventListener("click", () => {
+      const svgEl = document.getElementById("bpSvg");
+      const clone = svgEl.cloneNode(true);
+      const bg = document.createElementNS(NS, "rect");
+      bg.setAttribute("width", "1600"); bg.setAttribute("height", "1080"); bg.setAttribute("fill", "#ffffff");
+      clone.insertBefore(bg, clone.firstChild);
+      const raw = new XMLSerializer().serializeToString(clone);
+      const blob = new Blob([raw], { type: "image/svg+xml;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = "tendon-hand-joints-dof-blueprint.svg";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+  })();
+  </script>
+</body>
+</html>
